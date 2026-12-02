@@ -2,7 +2,14 @@ package com.example.rentnear
 
 import android.content.Intent
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +22,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -23,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.rentnear.activity.ProfileActivity
 import com.example.rentnear.navigation.NavigationItem
+import com.example.rentnear.navigation.PROFILE_TRANSITION_MS
 import com.example.rentnear.navigation.ProfileRoute
 import com.example.rentnear.navigation.RentNearNavHost
 import com.example.rentnear.navigation.navItems
@@ -32,43 +42,25 @@ import com.example.rentnear.ui.TopBarScreen
 //@Preview(showBackground = true, showSystemUi = true)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun rentNearNavigationBar(innerPadding: PaddingValues){
-
-    val context = LocalContext.current
-    val navController = rememberNavController()
+fun rentNearNavigationBar(
+    navController: NavController,
+    activeTab: NavigationItem
+){
     // keep track of the current Screemn
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-
     // find the curent destination
     val currentDestination = navBackStackEntry?.destination
-
-    Log.d("ActiveTab", "${currentDestination?.route}")
-
-    val isTopLevelTab = navItems.any { item ->
-        currentDestination?.hierarchy?.any { it.hasRoute(item.routes::class) } == true
-    }
-    val activeTab: NavigationItem = navItems.find { item ->
-        currentDestination?.hierarchy?.any { it.hasRoute(item.routes::class) } == true
-    } ?: navItems.first()
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-             if(isTopLevelTab){
-                 TopBarScreen(
-                     title = activeTab.title,
-                     onProfileClick = {
-                         navController.navigate(route = ProfileRoute){
-                             popUpTo(navController.graph.findStartDestination().id){
-                                 saveState = true
-                             }
-                             launchSingleTop = true
-                             restoreState = true
-                         }
-                     }
-                 )
-             }
-
+                TopBarScreen(
+                    title = activeTab.title,
+                    onProfileClick = {
+                        navController.navigate(route = ProfileRoute) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
         },
         bottomBar = {
             NavigationBar(windowInsets = NavigationBarDefaults.windowInsets, containerColor = MaterialTheme.colorScheme.surface) {
@@ -97,7 +89,11 @@ fun rentNearNavigationBar(innerPadding: PaddingValues){
             }
         }
     ) { contentPadding ->
-        RentNearNavHost(navController, contentPadding, innerPadding)
+        Box(
+            modifier = Modifier.fillMaxSize().padding(contentPadding)
+        ){
+            activeTab.screen()
+        }
     }
 
 }

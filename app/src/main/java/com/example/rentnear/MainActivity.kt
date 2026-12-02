@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import com.example.rentnear.navigation.RentNearNavHost
 import com.example.rentnear.ui.theme.RentNearTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,13 +17,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RentNearTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()
-                ,
-                    containerColor = MaterialTheme.colorScheme.background
-                ) { innerPadding ->
-                    rentNearNavigationBar(innerPadding)
+                RentNearNavHost()
                 }
             }
         }
-    }
+
 }
