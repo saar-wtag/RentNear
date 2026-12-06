@@ -1,5 +1,6 @@
 package com.example.rentnear.data.locals.property
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -19,10 +20,24 @@ data class SamplePropertyEntity(
     val bathrooms: Int,
     val floorAreaSqFt: Int,
     val monthlyRent: Int,
-    val expenses: Map<String, Int>,
+    @Embedded(prefix = "expense_")
+    val expenses: ExpensesEntity,
     val facilities: List<String>,
     val availability: String,
     val imageUrls: List<String>,
-    val listedAt: String,
     val videoUrl: String?,
+    val createdAt: String,
+    val updatedAt: String
+)
+
+data class ExpensesEntity(
+
+    val monthlyServiceCharge: Int,
+
+    val monthlyUtilitiesEstimate: Int,
+
+    val monthlyParkingFee: Int,
+
+    val securityDeposit: Int
+
 )

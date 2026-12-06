@@ -15,6 +15,9 @@ abstract class SamplePropertyDao{
     @Query("SELECT Exists(SELECT 1 FROM properties)")
     abstract suspend  fun hasProperties(): Boolean
 
+    @Query("SELECT * FROM properties where id = :id")
+    abstract  fun SingleProperty(id: String): Flow<SamplePropertyEntity>
+
     @Query("DELETE From properties")
     abstract  suspend fun deleteAll()
 

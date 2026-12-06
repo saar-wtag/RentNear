@@ -48,7 +48,6 @@ data class PropertyDto(
     val videoUrl: String?,
 
     val createdAt: String,
-
     val updatedAt: String
 )
 
