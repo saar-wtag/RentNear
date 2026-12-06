@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.rentnear.Screens.ProfileScreen
+import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.rentNearNavigationBar
 
 
@@ -49,7 +50,7 @@ fun RentNearNavHost(
             }
         ){
             ProfileScreen(
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
             )
         }
     }
