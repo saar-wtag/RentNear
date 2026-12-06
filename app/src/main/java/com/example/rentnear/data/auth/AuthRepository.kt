@@ -31,15 +31,26 @@ class AuthRepository @Inject constructor(
 
     suspend fun singIn(
         email: String,
-        password: String
+        password: String,
+        isRemembered: Boolean
     ): Boolean {
         val userExists = accountDao.findByEmail(email)
         if (userExists == null) {
             return false
         }
+        // check password
+        val isPasswordMatched = userExists.password == password
+        if(!isPasswordMatched){
+            return false
+        }
 
-        sessionManager.saveSession(userExists?.email, userExists?.name)
-        return userExists.password == password
+
+        sessionManager.saveSession(
+            userExists?.email,
+            userExists?.name,
+            rememberMe = isRemembered
+            )
+        return true
     }
 
     suspend fun  logOut(){

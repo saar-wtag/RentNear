@@ -1,5 +1,6 @@
 package com.example.rentnear.ui.viewModels
 
+import android.util.Log
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okio.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,6 +22,17 @@ class AuthviewModel @Inject constructor(
 ): ViewModel(){
     private val _authState = MutableStateFlow(AuthState())
     val authState = _authState.asStateFlow()
+
+    val isLoggedIn = sessionManager.isLoggedIn
+    val currentSesssion = sessionManager.currentSession
+    val sessionRestorationStatus = sessionManager.sessionRestorationStatus
+
+    init {
+        viewModelScope.launch {
+            sessionManager.restoreSession()
+        }
+    }
+
     fun showRegistration(registering: Boolean) {
         _authState.update {
             it.copy(
@@ -35,7 +48,8 @@ class AuthviewModel @Inject constructor(
     fun register(
         name: String,
         email: String,
-        password: String
+        password: String,
+        isRemembered: Boolean = false
     ){
         if(_authState.value.isLoading){
             return
@@ -78,32 +92,55 @@ class AuthviewModel @Inject constructor(
             it.copy(isLoading = true, message = null)
         }
 
+
+        // Sign iIn / Register
         viewModelScope.launch {
-            val success = if (_authState.value.registering) {
-                authRepository.register(
-                    name = cleanName,
-                    email = cleanEmail,
-                    password = cleanPassword
-                )
-            } else {
 
-                authRepository.singIn(
-                    email = cleanEmail,
-                    password = cleanPassword
-                )
+            try {
+
+
+                val success = if (_authState.value.registering) {
+                    authRepository.register(
+                        name = cleanName,
+                        email = cleanEmail,
+                        password = cleanPassword
+                    )
+                } else {
+                    Log.d("authViewModel", "email: ${cleanEmail}, password: ${cleanPassword}, isRemembered: ${isRemembered}")
+                    authRepository.singIn(
+                        email = cleanEmail,
+                        password = cleanPassword,
+                        isRemembered = isRemembered
+                    )
+                }
+
+                _authState.update {
+                    it.copy(
+                        isLoading = false,
+                        success = success,
+                        signedIn = success && !it.registering,
+                        message = if (success) {
+                            if (it.registering) "Registration Successful" else "Sign In Successful"
+                        } else {
+                            if (it.registering) "Email Already registered" else "Invalid Email or Password"
+                        }
+                    )
+                }
             }
+            catch (e: IOException){
+                _authState.update {
+                    it.copy(
+                        isLoading = false,
+                        message = "Network Error"
+                    )
+                }
 
-            _authState.update {
-                it.copy(
-                    isLoading = false,
-                    success = success,
-                    signedIn = success && !it.registering,
-                    message = if (success) {
-                        if (it.registering) "Registration Successful" else "Sign In Successful"
-                    } else {
-                        if (it.registering) "Email Already registered" else "Invalid Email or Password"
-                    }
-                )
+            }finally {
+                _authState.update {
+                    it.copy(
+                        isLoading = false
+                    )
+                }
             }
 
         }
