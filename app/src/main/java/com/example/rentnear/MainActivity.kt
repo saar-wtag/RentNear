@@ -48,11 +48,13 @@ class MainActivity : ComponentActivity() {
 //                     RentNearNavHost()
 //                 }
                 when {
-                    currentSession != null && loggedIn-> RentNearNavHost()
+//                    currentSession != null && loggedIn-> RentNearNavHost()
+                    true -> RentNearNavHost()
                     sessionRestorationState -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.TopCenter,
+
                         ) {
 
                             CircularProgressIndicator()

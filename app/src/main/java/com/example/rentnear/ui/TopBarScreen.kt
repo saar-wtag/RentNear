@@ -27,7 +27,7 @@ fun TopBarScreen(
            IconButton(onClick = onProfileClick) {
                Icon(
                    imageVector = Icons.Default.AccountCircle,
-                   contentDescription = "Profile",
+                   contentDescription = "${title}",
                    tint = MaterialTheme.colorScheme.onBackground
                )
            }

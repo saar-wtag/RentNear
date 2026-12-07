@@ -1,16 +1,19 @@
 package com.example.rentnear.data.locals
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
 import com.example.rentnear.data.locals.property.SamplePropertyDao
+import com.example.rentnear.data.locals.property.SamplePropertyEntity
 import com.example.rentnear.utils.PropertyListConverter
 
 @Database(
-    entities = [AccountEntity::class],
-    exportSchema = false,
-    version = 1
+    entities = [AccountEntity::class, SamplePropertyEntity::class],
+    exportSchema = true,
+    version = 2,
 )
 @TypeConverters(PropertyListConverter::class)
 abstract class RentNearDataBase : RoomDatabase() {

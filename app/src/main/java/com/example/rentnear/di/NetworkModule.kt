@@ -1,6 +1,6 @@
 package com.example.rentnear.di
 
-import com.example.rentnear.data.property.SampleFeedApi
+import com.example.rentnear.data.locals.property.propertyApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,8 +50,8 @@ object NetworkModule {
     @Singleton
     fun ProvideSampleApi(
         retrofit: Retrofit
-    ): SampleFeedApi{
-        return retrofit.create(SampleFeedApi::class.java)
+    ): propertyApi{
+        return retrofit.create(propertyApi::class.java)
     }
 
 }

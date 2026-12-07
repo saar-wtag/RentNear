@@ -28,7 +28,7 @@ class PropertyViewModel @Inject constructor(
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
-    private val _error = MutableStateFlow("")
+    private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
 
@@ -39,7 +39,7 @@ class PropertyViewModel @Inject constructor(
     val propertyState: StateFlow<PropertyState> = combine(
         searchQuery,
         properties,
-        _isRefreshing,
+        isRefreshing,
          _error
     ){ searchQuery, properties, refreshing, error->
         PropertyState(

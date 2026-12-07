@@ -21,7 +21,9 @@ object DataBaseModule {
     fun provideDatabase(@ApplicationContext context: Context): RentNearDataBase{
         return Room.databaseBuilder(
             context, RentNearDataBase::class.java, "rentnear.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
     @Provides
     @Singleton

@@ -25,8 +25,8 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = neutral,
     secondaryContainer = secondaryContainer,
     onSecondaryContainer = onSecondaryContainer,
-    background = neutral,
-    surface = neutral,
+    background = neutralVariant,
+    surface = neutralVariant,
     onBackground = Color(0xFF0F172A),
     onSurface = Color(0xFF0F172A)
 
