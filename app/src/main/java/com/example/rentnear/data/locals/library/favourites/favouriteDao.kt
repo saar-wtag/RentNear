@@ -14,25 +14,29 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FavouriteDao{
     @Query("SELECT propertyId FROM favourites where accountId = :accountId")
-    suspend fun observeIds(accountId: String): Flow<List<String>>
+    abstract fun observeIds(accountId: String): Flow<List<String>>
 
     @Insert
-    suspend fun insert(favourite: FavouriteEntity)
+    abstract suspend fun insert(favourite: FavouriteEntity)
 
     @Query("DELETE From favourites where accountId = :accountId AND propertyId = :propertyId")
-    suspend fun delete(
+    abstract suspend fun delete(
         accountId: String,
-        propertyId: String
+        propertyId: String?
     )
     @Transaction
-    suspend fun toggle(accountId:String, propertyId: String){
-        if(isFavourite(accountId, propertyId)){
+    suspend fun toggle(accountId: String, propertyId: String?): Boolean {
+        if (propertyId == null) return false
+        val exists = isFavourite(accountId, propertyId)
+        return if (exists) {
             delete(accountId, propertyId)
-        }else{
+            false
+        } else {
             insert(FavouriteEntity(accountId, propertyId))
+            true
         }
     }
 
     @Query("SELECT EXISTS (SELECT 1 FROM favourites WHERE accountId = :accountId AND propertyId = :propertyId)")
-    suspend fun isFavourite(accountId: String, propertyId: String): Boolean
+    suspend fun isFavourite(accountId: String, propertyId: String?): Boolean
 }

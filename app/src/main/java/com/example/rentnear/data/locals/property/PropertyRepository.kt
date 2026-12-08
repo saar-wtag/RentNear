@@ -1,5 +1,6 @@
 package com.example.rentnear.data.locals.property
 
+import android.util.Log
 import com.example.rentnear.utils.toEntity
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -34,8 +35,12 @@ class PropertyRepository @Inject constructor(
     }
 
     // toggle favourite property
-    suspend fun toggleFavouriteProperty(id:String, accountId: String){
-        return favouritedao.toggle(id, accountId)
+    suspend fun toggleFavouriteProperty(propertyId: String, accountId: String?): Boolean {
+        if (accountId.isNullOrEmpty()) return false
+
+        Log.d("favourite", "Entered repository.toggleFavouriteProperty() --> accountID: ${accountId}, ProperId: ${propertyId}")
+
+        return favouritedao.toggle(accountId, propertyId)
     }
 
 }

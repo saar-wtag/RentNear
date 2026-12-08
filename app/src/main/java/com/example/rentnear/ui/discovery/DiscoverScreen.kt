@@ -2,6 +2,7 @@ package com.example.rentnear.ui.discovery
 
 import android.annotation.SuppressLint
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,21 +18,26 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.rentnear.ui.discovery.propertyCard
+import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun DiscoverScreen(
-    viewModel: PropertyViewModel = hiltViewModel()
+    viewModel: PropertyViewModel = hiltViewModel(),
+    authViewModel: AuthviewModel = hiltViewModel()
 ){
+    val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
-
+    val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
+    val favourites by viewModel.favouriteIds.collectAsStateWithLifecycle()
 
 
     Log.d("properties", "${state.properties.size}")
@@ -82,9 +88,23 @@ fun DiscoverScreen(
                         items = state.properties,
                         key = { it.id }
                     ) { property ->
-                        propertyCard(property
-                        ,
-                            onFavourite ={},
+                        propertyCard(
+                            property,
+                            isFavourite = favourites.contains(property.id),
+                            onFavourite ={
+                                Log.d("favourite", "clicked")
+                                viewModel.toggleFavouriteProperty(property.id, session?.email){
+                                    isAdded ->
+                                    val message = if(isAdded) {
+                                        "Added to favourites"
+                                    }
+                                     else{
+                                         "Removed from favourites"
+                                     }
+                                    Log.d("favourite", "Show Toast")
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             onClick = {}
                             )
 

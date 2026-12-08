@@ -52,6 +52,7 @@ import java.text.NumberFormat
 @Composable
 fun propertyCard(
     property: SamplePropertyEntity,
+    isFavourite: Boolean,
     onFavourite:()-> Unit,
     onClick:()->Unit
 ){
@@ -111,7 +112,7 @@ fun propertyCard(
                            )
                        ){
                            Icon(  modifier = Modifier,
-                               imageVector = Icons.Filled.FavoriteBorder,
+                               imageVector = if(isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                contentDescription = "Favorite",
                                tint = MaterialTheme.colorScheme.primary,
 
@@ -193,7 +194,12 @@ fun propertyCardPreview(){
         createdAt = "2026-12-01T10:30:00Z",
         updatedAt = "2026-12-05T14:15:00Z"
     )
-    propertyCard(sample)
+    propertyCard(
+        sample,
+        isFavourite = TODO(),
+        onFavourite = TODO(),
+        onClick = TODO()
+    )
 }
 
 //
