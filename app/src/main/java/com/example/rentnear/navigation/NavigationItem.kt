@@ -8,9 +8,9 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.rentnear.Screens.AddScreen
-import com.example.rentnear.Screens.DiscoverScreen
 import com.example.rentnear.Screens.LibraryScreen
 import com.example.rentnear.Screens.MapScreen
+import com.example.rentnear.ui.discovery.DiscoverScreen
 
 data class NavigationItem (
     val title: String,

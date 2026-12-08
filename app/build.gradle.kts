@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.example.rentnear"
     compileSdk {
-        version = release(37)
+        version = release(37){
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -18,7 +20,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,6 +43,7 @@ android {
 dependencies {
 
 
+    implementation(libs.androidx.compose.foundation.layout)
     val room_version = "2.8.5"
 
     implementation("androidx.room:room-runtime:$room_version")

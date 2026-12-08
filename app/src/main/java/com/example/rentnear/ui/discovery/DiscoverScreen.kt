@@ -1,6 +1,8 @@
-package com.example.rentnear.Screens
+package com.example.rentnear.ui.discovery
 
 import android.annotation.SuppressLint
+import android.util.Log
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,11 +32,15 @@ fun DiscoverScreen(
 ){
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
 
+
+
+    Log.d("properties", "${state.properties.size}")
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ){ innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp).border(width = 3.dp, color= Color.Red
+            ),
 
             ) {
             when{
@@ -75,7 +82,11 @@ fun DiscoverScreen(
                         items = state.properties,
                         key = { it.id }
                     ) { property ->
-                        propertyCard(property)
+                        propertyCard(property
+                        ,
+                            onFavourite ={},
+                            onClick = {}
+                            )
 
                     }
 

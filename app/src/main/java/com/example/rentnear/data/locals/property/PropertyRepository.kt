@@ -6,11 +6,11 @@ import javax.inject.Inject
 
 class PropertyRepository @Inject constructor(
     private  val api: propertyApi,
-    private  val dao: SamplePropertyDao
+    private  val dao: SamplePropertyDao,
+    private val favouritedao: FavouriteDao
 ){
+    // Properties Entity
     val properties: Flow<List<SamplePropertyEntity>> = dao.observeAll()
-
-
     fun singleProperty(id:String): Flow<SamplePropertyEntity>{
         return dao.SingleProperty(id)
     }
@@ -25,4 +25,17 @@ class PropertyRepository @Inject constructor(
         dao.insertAll(convertedProperties)
 
     }
+
+    // Favourites Entity
+
+    // fetch all the favourite properties
+    suspend fun  favourites(accountId:String): Flow<List<String>>{
+       return  favouritedao.observeIds(accountId)
+    }
+
+    // toggle favourite property
+    suspend fun toggleFavouriteProperty(id:String, accountId: String){
+        return favouritedao.toggle(id, accountId)
+    }
+
 }
