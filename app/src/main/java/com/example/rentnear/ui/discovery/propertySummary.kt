@@ -7,11 +7,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.rentnear.data.locals.property.SamplePropertyEntity
+import com.example.rentnear.data.locals.property.PropertyEntity
 import java.text.NumberFormat
 
 @Composable
-fun propertySummary(property: SamplePropertyEntity) {
+fun propertySummary(property: PropertyEntity) {
     // convert to hiuman readable format.
 
 

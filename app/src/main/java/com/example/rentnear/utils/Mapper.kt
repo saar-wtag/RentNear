@@ -2,10 +2,10 @@ package com.example.rentnear.utils
 
 import com.example.rentnear.data.locals.property.ExpensesEntity
 import com.example.rentnear.data.locals.property.PropertyDto
-import com.example.rentnear.data.locals.property.SamplePropertyEntity
+import com.example.rentnear.data.locals.property.PropertyEntity
 
-fun PropertyDto.toEntity(): SamplePropertyEntity {
-    return SamplePropertyEntity(
+fun PropertyDto.toEntity(): PropertyEntity {
+    return PropertyEntity(
 
         id = id,
 

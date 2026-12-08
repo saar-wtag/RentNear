@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "properties"
 )
-data class SamplePropertyEntity(
+data class PropertyEntity(
     @PrimaryKey val id: String,
     val title: String,
     val description: String,
@@ -33,11 +33,8 @@ data class SamplePropertyEntity(
 data class ExpensesEntity(
 
     val monthlyServiceCharge: Int,
-
     val monthlyUtilitiesEstimate: Int,
-
     val monthlyParkingFee: Int,
-
     val securityDeposit: Int
 
 )

@@ -38,7 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.example.rentnear.data.locals.property.ExpensesEntity
-import com.example.rentnear.data.locals.property.SamplePropertyEntity
+import com.example.rentnear.data.locals.property.PropertyEntity
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -51,7 +51,7 @@ import java.text.NumberFormat
 
 @Composable
 fun propertyCard(
-    property: SamplePropertyEntity,
+    property: PropertyEntity,
     isFavourite: Boolean,
     onFavourite:()-> Unit,
     onClick:()->Unit
@@ -164,7 +164,7 @@ fun propertyCard(
 )
 @Composable
 fun propertyCardPreview(){
-    val sample = SamplePropertyEntity(
+    val sample = PropertyEntity(
         id = "prop_001",
         title = "Lakeview 3-Bedroom Luxury Apartment",
         description = "Spacious south-facing apartment overlooking Gulshan Lake with modern fittings, ample natural light, and 24/7 security.",

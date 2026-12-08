@@ -16,6 +16,10 @@ interface FavouriteDao{
     @Query("SELECT propertyId FROM favourites where accountId = :accountId")
     abstract fun observeIds(accountId: String): Flow<List<String>>
 
+    @Query(
+        "SELECT p.* from properties p INNER JOIN favourites f ON p.id = f.propertyId where f.accountId = :accountId"
+    )
+    abstract fun observeFavouriteProperties(accountId: String): Flow<List<PropertyEntity>>
     @Insert
     abstract suspend fun insert(favourite: FavouriteEntity)
 

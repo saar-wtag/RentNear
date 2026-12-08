@@ -5,7 +5,7 @@ import androidx.room.Room
 import com.example.rentnear.data.locals.AccountDao
 import com.example.rentnear.data.locals.RentNearDataBase
 import com.example.rentnear.data.locals.property.FavouriteDao
-import com.example.rentnear.data.locals.property.SamplePropertyDao
+import com.example.rentnear.data.locals.property.PropertyDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,8 +34,8 @@ object DataBaseModule {
 
     @Provides
     @Singleton
-    fun ProvideSamplePropertyDao(database: RentNearDataBase): SamplePropertyDao{
-        return database.samplePropertyDao
+    fun ProvidePropertyDao(database: RentNearDataBase): PropertyDao{
+        return database.propertyDao
     }
 
     @Provides

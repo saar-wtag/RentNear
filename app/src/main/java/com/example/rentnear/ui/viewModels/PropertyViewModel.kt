@@ -85,6 +85,20 @@ class PropertyViewModel @Inject constructor(
              initialValue = emptyList()
          )
 
+    // favourite propertites
+    val favouriteProperties = sessionManager.currentSession.flatMapLatest { session ->
+        val email = session?.email
+        if (!email.isNullOrEmpty()) {
+            propertyRepository.favouriteProperties(email)
+        } else {
+            flowOf(emptyList())
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
 
     init {
         refreshProperties()

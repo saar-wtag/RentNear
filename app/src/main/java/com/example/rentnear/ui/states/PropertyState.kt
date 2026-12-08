@@ -1,9 +1,9 @@
 package com.example.rentnear.ui.states
-import com.example.rentnear.data.locals.property.SamplePropertyEntity
+import com.example.rentnear.data.locals.property.PropertyEntity
 import kotlinx.coroutines.flow.Flow
 
 data class PropertyState(
-    val properties: List<SamplePropertyEntity> = emptyList(),
+    val properties: List<PropertyEntity> = emptyList(),
     val searchQuery: String = "",
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,

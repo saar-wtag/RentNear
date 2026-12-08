@@ -8,18 +8,18 @@ import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 import com.example.rentnear.data.locals.property.FavouriteDao
 import com.example.rentnear.data.locals.property.FavouriteEntity
-import com.example.rentnear.data.locals.property.SamplePropertyDao
-import com.example.rentnear.data.locals.property.SamplePropertyEntity
+import com.example.rentnear.data.locals.property.PropertyDao
+import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.utils.PropertyListConverter
 
 @Database(
-    entities = [AccountEntity::class, SamplePropertyEntity::class, FavouriteEntity::class],
+    entities = [AccountEntity::class, PropertyEntity::class, FavouriteEntity::class],
     exportSchema = true,
-    version = 3,
+    version = 4,
 )
 @TypeConverters(PropertyListConverter::class)
 abstract class RentNearDataBase : RoomDatabase() {
     abstract val accountDao: AccountDao
-    abstract  val samplePropertyDao: SamplePropertyDao
-    abstract  val favouriteDao: FavouriteDao
+    abstract val propertyDao: PropertyDao
+    abstract val favouriteDao: FavouriteDao
 }
