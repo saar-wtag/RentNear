@@ -47,8 +47,8 @@ class MainActivity : ComponentActivity() {
 //                     RentNearNavHost()
 //                 }
                 when {
-//                    currentSession != null && loggedIn-> RentNearNavHost()
-                    true -> RentNearNavHost()
+                    currentSession != null && loggedIn-> RentNearNavHost()
+//                    true -> RentNearNavHost()
                     sessionRestorationState -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),

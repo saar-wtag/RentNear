@@ -25,4 +25,8 @@ abstract class PropertyDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertAll(properties: List<PropertyEntity>)
+
+    // user specific query
+    @Query("SELECT * FROM properties where ownerId = :accountId and listingStatus = 'active' ORDER BY createdAt DESC")
+    abstract suspend fun observeMyListisng(accountId: Int): Flow<List<PropertyEntity>>
 }
