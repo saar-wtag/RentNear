@@ -78,57 +78,57 @@ fun propertyCard(
         }
     }
     }
-@Preview(
-            showSystemUi = true,
-            showBackground = true,
-        )
-        @Composable
-        fun propertyCardPreview() {
-            val sample =
-                PropertyEntity(
-                    id = "prop_001",
-                    title = "Lakeview 3-Bedroom Luxury Apartment",
-                    description = "Spacious south-facing apartment overlooking Gulshan Lake with modern fittings, ample natural light, and 24/7 security.",
-                    area = "Gulshan 2",
-                    address = "House 18, Road 71, Gulshan 2, Dhaka 1212",
-                    latitude = 23.7945,
-                    longitude = 90.4142,
-                    propertyType = "Apartment",
-                    bedrooms = 3,
-                    bathrooms = 4,
-                    floorAreaSqFt = 2250,
-                    monthlyRent = 85000,
-                    expenses =
-                        ExpensesEntity(
-                            monthlyServiceCharge = 8000,
-                            monthlyUtilitiesEstimate = 5500,
-                            monthlyParkingFee = 3000,
-                            securityDeposit = 170000,
-                        ),
-                    facilities = listOf(
-                        "Lift",
-                        "Generator Backup",
-                        "24/7 Security",
-                        "CCTV",
-                        "Gym",
-                        "Rooftop Garden"
-                    ),
-                    availability = "Available Now",
-                    imageUrls =
-                        listOf(
-                            "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2",
-                            "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688",
-                            "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267",
-                        ),
-                    videoUrl = null,
-                    createdAt = "2026-12-01T10:30:00Z",
-                    updatedAt = "2026-12-05T14:15:00Z",
-                )
-            propertyCard(
-                sample,
-                isFavourite = TODO(),
-                onFavourite = TODO(),
-                onClick = TODO(),
-            )
-        }
-//
+//@Preview(
+//            showSystemUi = true,
+//            showBackground = true,
+//        )
+//        @Composable
+//        fun propertyCardPreview() {
+//            val sample =
+//                PropertyEntity(
+//                    id = "prop_001",
+//                    title = "Lakeview 3-Bedroom Luxury Apartment",
+//                    description = "Spacious south-facing apartment overlooking Gulshan Lake with modern fittings, ample natural light, and 24/7 security.",
+//                    area = "Gulshan 2",
+//                    address = "House 18, Road 71, Gulshan 2, Dhaka 1212",
+//                    latitude = 23.7945,
+//                    longitude = 90.4142,
+//                    propertyType = "Apartment",
+//                    bedrooms = 3,
+//                    bathrooms = 4,
+//                    floorAreaSqFt = 2250,
+//                    monthlyRent = 85000,
+//                    expenses =
+//                        ExpensesEntity(
+//                            monthlyServiceCharge = 8000,
+//                            monthlyUtilitiesEstimate = 5500,
+//                            monthlyParkingFee = 3000,
+//                            securityDeposit = 170000,
+//                        ),
+//                    facilities = listOf(
+//                        "Lift",
+//                        "Generator Backup",
+//                        "24/7 Security",
+//                        "CCTV",
+//                        "Gym",
+//                        "Rooftop Garden"
+//                    ),
+//                    availability = "Available Now",
+//                    imageUrls =
+//                        listOf(
+//                            "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2",
+//                            "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688",
+//                            "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267",
+//                        ),
+//                    videoUrl = null,
+//                    createdAt = "2026-12-01T10:30:00Z",
+//                    updatedAt = "2026-12-05T14:15:00Z",
+//                )
+//            propertyCard(
+//                sample,
+//                isFavourite = TODO(),
+//                onFavourite = TODO(),
+//                onClick = TODO(),
+//            )
+//        }
+////

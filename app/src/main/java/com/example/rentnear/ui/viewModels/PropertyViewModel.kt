@@ -123,6 +123,8 @@ class PropertyViewModel
 
 
         fun onSortType(type: SortType){
+
+            Log.d("sortType", "${type}")
             _sortType.value =  type
         }
 

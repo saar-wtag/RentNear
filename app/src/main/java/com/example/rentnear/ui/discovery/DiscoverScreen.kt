@@ -138,9 +138,7 @@ fun DiscoverScreen(
             SortDropdown(
 
                 selectedSort = state.sortType,
-
                 isLocationAvailable = state.isLocationAvailable,
-
                 onSortSelected = { sortType ->
                     Log.d("sortType", "${sortType}")
                     viewModel.onSortType(sortType)

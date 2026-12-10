@@ -1,9 +1,11 @@
 package com.example.rentnear.data.locals.property
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-
+import java.time.Instant
 @Entity(
     tableName = "properties",
 )
