@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rentnear.ui.discovery.components.SortDropdown
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 
@@ -131,9 +132,21 @@ fun DiscoverScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
 
-            Text("sort by",
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodyMedium,)
+//            Text("sort by",
+//                color = MaterialTheme.colorScheme.primary,
+//                style = MaterialTheme.typography.bodyMedium,)
+            SortDropdown(
+
+                selectedSort = state.sortType,
+
+                isLocationAvailable = state.isLocationAvailable,
+
+                onSortSelected = { sortType ->
+                    Log.d("sortType", "${sortType}")
+                    viewModel.onSortType(sortType)
+                }
+            )
+
 
         }
 

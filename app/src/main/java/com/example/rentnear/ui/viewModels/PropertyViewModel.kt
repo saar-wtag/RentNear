@@ -1,14 +1,18 @@
 package com.example.rentnear.ui.viewModels
 
+import android.location.Location
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.PropertyRepository
+import com.example.rentnear.ui.discovery.components.SortType
 import com.example.rentnear.ui.states.PropertyFilter
 import com.example.rentnear.ui.states.PropertyState
+import com.example.rentnear.ui.states.UserLocationState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,26 +44,33 @@ class PropertyViewModel
         private val _filters = MutableStateFlow(PropertyFilter())
         val filters = _filters.asStateFlow()
 
+        private val _sortType = MutableStateFlow(SortType.DEFAULT)
+        val sortType = _sortType.asStateFlow()
+
+        private val _userLocation = MutableStateFlow<UserLocationState?>(null)
+        val userLocation= _userLocation.asStateFlow()
+
         // observe all the properties
         // viewModel --> repo
         private val properties = propertyRepository.properties
-        val propertyState: StateFlow<PropertyState> =
+        val discoveryState: StateFlow<PropertyState> =
             combine(
                 searchQuery,
                 properties,
                 filters,
                 isRefreshing,
                 _error,
-            ) { searchQuery, properties, filters, refreshing, error ->
+
+                ) { searchQuery, properties, filters, refreshing, error ->
                 PropertyState(
                     properties =
                         properties.filter { property ->
                             (
-                                // search Query
-                                matchquery(property, searchQuery) &&
-                                    // Filters
-                                    matchFilters(property, filters)
-                            )
+                                    // search Query
+                                    matchquery(property, searchQuery) &&
+                                            // Filters
+                                            matchFilters(property, filters)
+                                    )
                         },
                     searchQuery = searchQuery,
                     isLoading = properties.isEmpty() && refreshing,
@@ -81,6 +92,39 @@ class PropertyViewModel
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = PropertyState(),
             )
+
+        val propertyState: StateFlow<PropertyState> = combine(
+            discoveryState,
+            sortType,
+            userLocation
+        )  { state, sorttype, userLocation ->
+                state.copy(
+                    properties = sortProperties(state.properties, sorttype, userLocation),
+                    sortType = sorttype,
+                    isLocationAvailable = userLocation != null
+                )
+
+        }.catch {
+                emit(
+                    PropertyState(
+                        searchQuery = _searchQuery.value,
+                        filters = _filters.value,
+                        sortType = _sortType.value,
+                        isLocationAvailable = _userLocation.value != null,
+                        isLoading = false,
+                        error = it.message
+                    )
+                )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PropertyState(),
+        )
+
+
+        fun onSortType(type: SortType){
+            _sortType.value =  type
+        }
 
         fun matchquery(
             property: PropertyEntity,
@@ -108,103 +152,149 @@ class PropertyViewModel
                         (filters.location.isEmpty() || property.address.contains(filters.location, ignoreCase = true))
                 )
             )
+        fun updateLocation(
+            latitude: Double,
+            longitude: Double
+        ){
+            _userLocation.value = UserLocationState(latitude, longitude)
+
+        }
+
+    fun calculateDistance(
+        userLocation: UserLocationState,
+        propertyLocation: PropertyEntity,
+    ): Float{
+        val results = FloatArray(1)
+        val startLat = userLocation.latitude
+        val startLng = userLocation.longitude
+        val endLat = propertyLocation.latitude
+        val endLng = propertyLocation.longitude
+        Location.distanceBetween(startLat, startLng, endLat, endLng, results)
+        return results[0]
+    }
 
         // FAVOURITE IDS
-        val favouriteIds: StateFlow<List<String>> =
-            sessionManager.currentSession
-                .flatMapLatest { session ->
-                    val email = session?.email
+    val favouriteIds: StateFlow<List<String>> =
+        sessionManager.currentSession
+            .flatMapLatest { session ->
+                val email = session?.email
 
-                    if (!email.isNullOrEmpty()) {
-                        propertyRepository.favourites(email)
-                    } else {
-                        flowOf(emptyList())
-                    }
-                }.stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5000),
-                    initialValue = emptyList(),
-                )
+                if (!email.isNullOrEmpty()) {
+                    propertyRepository.favourites(email)
+                } else {
+                    flowOf(emptyList())
+                }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList(),
+            )
 
         // favourite propertites
-        val favouriteProperties =
-            sessionManager.currentSession
-                .flatMapLatest { session ->
-                    val email = session?.email
-                    if (!email.isNullOrEmpty()) {
-                        propertyRepository.favouriteProperties(email)
-                    } else {
-                        flowOf(emptyList())
-                    }
-                }.stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5000),
-                    initialValue = emptyList(),
-                )
+    val favouriteProperties =
+        sessionManager.currentSession
+            .flatMapLatest { session ->
+                val email = session?.email
+                if (!email.isNullOrEmpty()) {
+                    propertyRepository.favouriteProperties(email)
+                } else {
+                    flowOf(emptyList())
+                }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList(),
+            )
 
-        init {
-            refreshProperties()
+    init {
+        refreshProperties()
+    }
+
+    fun applyFilters(newFilters: PropertyFilter) {
+        _filters.value = newFilters
+    }
+
+    fun onPropertyTypeChange(propertyType: String) {
+        _filters.update {
+            it.copy(propertyType = propertyType)
         }
+    }
 
-        fun applyFilters(newFilters: PropertyFilter) {
-            _filters.value = newFilters
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
+    // fetch from the api
+    fun refreshProperties() {
+        if (_isRefreshing.value) {
+            return
         }
-
-        fun onPropertyTypeChange(propertyType: String) {
-            _filters.update {
-                it.copy(propertyType = propertyType)
+        _isRefreshing.value = true
+        viewModelScope.launch {
+            try {
+                propertyRepository.refreshAll()
+                _isRefreshing.value = false
+            } catch (e: Exception) {
+                _isRefreshing.value = false
+                _error.value = "Unable to laod properties"
             }
         }
+    }
 
-        fun onSearchQueryChange(query: String) {
-            _searchQuery.value = query
-        }
-
-        // fetch from the api
-        fun refreshProperties() {
-            if (_isRefreshing.value) {
-                return
+    // favourite properties
+    fun favouriteIds(accoundId: String) {
+        viewModelScope.launch {
+            try {
+                propertyRepository.favourites(accoundId)
+            } catch (e: Exception) {
+                _error.value = "Unable to load favourite properties"
             }
-            _isRefreshing.value = true
-            viewModelScope.launch {
-                try {
-                    propertyRepository.refreshAll()
-                    _isRefreshing.value = false
-                } catch (e: Exception) {
-                    _isRefreshing.value = false
-                    _error.value = "Unable to laod properties"
+        }
+    }
+
+    // toggle favourite property
+    fun toggleFavouriteProperty(
+        propertyId: String,
+        accountId: String?,
+        onResult: (Boolean) -> Unit,
+    ) {
+        Log.d("favourite", "Entered viewmodel.toggleFavouriteProperty() --> accountID: $accountId, ProperId: $propertyId")
+        viewModelScope.launch {
+            try {
+                val isAdded = propertyRepository.toggleFavouriteProperty(propertyId, accountId)
+                Log.d("favourite", "isAdded: $isAdded")
+                onResult(isAdded)
+            } catch (
+                e: Exception,
+            ) {
+                _error.value = "Unable to save property to favourites"
+            }
+        }
+    }
+
+    fun sortProperties(
+        properties: List<PropertyEntity>,
+        sortType: SortType,
+        userLocation: UserLocationState?,
+    ): List<PropertyEntity> {
+
+        return when (sortType) {
+            SortType.DEFAULT -> properties
+            SortType.PRICE_LOW_TO_HIGH -> properties.sortedBy { it.monthlyRent }
+            SortType.PRICE_HIGH_TO_LOW -> properties.sortedByDescending { it.monthlyRent }
+            SortType.DISTANCE -> {
+                if (userLocation != null) {
+                    properties.sortedBy { calculateDistance(userLocation, it) }
+                } else {
+                    emptyList()
+                }
+            }
+            SortType.RECENTLY_ADDED -> {
+                properties.sortedByDescending {
+                    it.createdAt
                 }
             }
         }
+    }
 
-        // favourite properties
-        fun favouriteIds(accoundId: String) {
-            viewModelScope.launch {
-                try {
-                    propertyRepository.favourites(accoundId)
-                } catch (e: Exception) {
-                    _error.value = "Unable to load favourite properties"
-                }
-            }
-        }
-
-        // toggle favourite property
-        fun toggleFavouriteProperty(
-            propertyId: String,
-            accountId: String?,
-            onResult: (Boolean) -> Unit,
-        ) {
-            Log.d("favourite", "Entered viewmodel.toggleFavouriteProperty() --> accountID: $accountId, ProperId: $propertyId")
-            viewModelScope.launch {
-                try {
-                    val isAdded = propertyRepository.toggleFavouriteProperty(propertyId, accountId)
-                    Log.d("favourite", "isAdded: $isAdded")
-                    onResult(isAdded)
-                } catch (
-                    e: Exception,
-                ) {
-                    _error.value = "Unable to save property to favourites"
-                }
-            }
-        }
     }
