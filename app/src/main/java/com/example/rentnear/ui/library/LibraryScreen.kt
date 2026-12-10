@@ -1,4 +1,4 @@
-package com.example.rentnear.Screens
+package com.example.rentnear.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,28 +16,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 
 @Composable
-fun LibraryScreen(
-    viewModel: PropertyViewModel = hiltViewModel(),
-){
+fun LibraryScreen(viewModel: PropertyViewModel = hiltViewModel()) {
     val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
 
     Scaffold(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) { innerPadding ->
         Text(
             text = "Library Screen",
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
         )
 
         LazyColumn(
             modifier = Modifier,
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             items(
                 items = favouriteProperties,
-                key = { it.id }
+                key = { it.id },
             ) { property ->
                 Text(
-                    property.title
+                    property.title,
                 )
             }
         }

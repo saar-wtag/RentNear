@@ -3,15 +3,18 @@ package com.example.rentnear.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class NavBarRoutes{
+sealed class NavBarRoutes {
     @Serializable
-    data object Discover: NavBarRoutes()
+    data object Discover : NavBarRoutes()
+
     @Serializable
-    data object Map: NavBarRoutes()
+    data object Map : NavBarRoutes()
+
     @Serializable
-    data object Add: NavBarRoutes()
+    data object Add : NavBarRoutes()
+
     @Serializable
-    data object Library: NavBarRoutes()
+    data object Library : NavBarRoutes()
 }
 
 @Serializable

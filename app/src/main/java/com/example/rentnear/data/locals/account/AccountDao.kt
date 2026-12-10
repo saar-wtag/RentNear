@@ -1,4 +1,4 @@
-package com.example.rentnear.data.locals
+package com.example.rentnear.data.locals.account
 
 import androidx.room.Dao
 import androidx.room.Insert

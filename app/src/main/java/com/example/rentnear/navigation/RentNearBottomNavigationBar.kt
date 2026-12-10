@@ -1,13 +1,7 @@
-package com.example.rentnear
+package com.example.rentnear.navigation
 
-import android.content.Intent
-import android.util.Log
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,18 +12,13 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.example.rentnear.navigation.NavigationItem
 import com.example.rentnear.navigation.PROFILE_TRANSITION_MS
 import com.example.rentnear.navigation.ProfileRoute
@@ -37,14 +26,13 @@ import com.example.rentnear.navigation.RentNearNavHost
 import com.example.rentnear.navigation.navItems
 import com.example.rentnear.ui.TopBarScreen
 
-
-//@Preview(showBackground = true, showSystemUi = true)
+// @Preview(showBackground = true, showSystemUi = true)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rentNearNavigationBar(
     navController: NavController,
-    activeTab: NavigationItem
-){
+    activeTab: NavigationItem,
+) {
     // keep track of the current Screemn
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     // find the curent destination
@@ -52,24 +40,25 @@ fun rentNearNavigationBar(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-                TopBarScreen(
-                    title = activeTab.title,
-                    onProfileClick = {
-                        navController.navigate(route = ProfileRoute) {
-                            launchSingleTop = true
-                        }
+            TopBarScreen(
+                title = activeTab.title,
+                onProfileClick = {
+                    navController.navigate(route = ProfileRoute) {
+                        launchSingleTop = true
                     }
-                )
+                },
+            )
         },
         bottomBar = {
-            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets, containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets, containerColor = MaterialTheme.colorScheme.background) {
                 navItems.forEachIndexed { index, destination ->
                     val selected = currentDestination?.hasRoute(destination.routes::class) == true
                     NavigationBarItem(
+
                         selected = selected,
                         onClick = {
-                            navController.navigate(route = destination.routes){
-                                popUpTo(navController.graph.findStartDestination().id){
+                            navController.navigate(route = destination.routes) {
+                                popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true
                                 }
                                 launchSingleTop = true
@@ -79,20 +68,19 @@ fun rentNearNavigationBar(
                         icon = {
                             Icon(
                                 destination.icon,
-                                contentDescription = destination.title
+                                contentDescription = destination.title,
                             )
                         },
-                        label = { Text(destination.title) }
+                        label = { Text(destination.title) },
                     )
                 }
             }
-        }
+        },
     ) { contentPadding ->
         Box(
-            modifier = Modifier.fillMaxSize().padding(contentPadding)
-        ){
+            modifier = Modifier.fillMaxSize().padding(contentPadding).background(color = MaterialTheme.colorScheme.surface),
+        ) {
             activeTab.screen()
         }
     }
-
 }

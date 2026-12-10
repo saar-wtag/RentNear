@@ -16,17 +16,20 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-    private val BASE_RENTNEAR_URL="https://raw.githubusercontent.com/saar-wtag/rentnear-api/refs/heads/main/"
+    private val BASE_RENTNEAR_URL = "https://raw.githubusercontent.com/saar-wtag/rentnear-api/refs/heads/main/"
+
     @Provides
     @Singleton
-    fun provideHttpOkClient(): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(20, TimeUnit.SECONDS)
-        .followSslRedirects(false)
-        .retryOnConnectionFailure(true)
-        .build()
+    fun provideHttpOkClient(): OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(true)
+            .build()
 
     @Provides
     @Singleton
@@ -37,9 +40,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun ProvideRetrofit(json: Json,  client: OkHttpClient): Retrofit{
+    fun ProvideRetrofit(
+        json: Json,
+        client: OkHttpClient,
+    ): Retrofit {
         val contentType = "application/json".toMediaType()
-        return Retrofit.Builder()
+        return Retrofit
+            .Builder()
             .baseUrl(BASE_RENTNEAR_URL)
             .client(client)
             .addConverterFactory(json.asConverterFactory(contentType))
@@ -48,10 +55,5 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun ProvideSampleApi(
-        retrofit: Retrofit
-    ): propertyApi{
-        return retrofit.create(propertyApi::class.java)
-    }
-
+    fun ProvideSampleApi(retrofit: Retrofit): propertyApi = retrofit.create(propertyApi::class.java)
 }

@@ -1,13 +1,12 @@
 package com.example.rentnear.data.locals
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverter
 import androidx.room.TypeConverters
-import androidx.room.migration.AutoMigrationSpec
-import com.example.rentnear.data.locals.property.FavouriteDao
-import com.example.rentnear.data.locals.property.FavouriteEntity
+import com.example.rentnear.data.locals.account.AccountDao
+import com.example.rentnear.data.locals.account.AccountEntity
+import com.example.rentnear.data.locals.library.favourites.FavouriteDao
+import com.example.rentnear.data.locals.library.favourites.FavouriteEntity
 import com.example.rentnear.data.locals.property.PropertyDao
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.utils.PropertyListConverter
@@ -15,7 +14,7 @@ import com.example.rentnear.utils.PropertyListConverter
 @Database(
     entities = [AccountEntity::class, PropertyEntity::class, FavouriteEntity::class],
     exportSchema = true,
-    version = 4,
+    version = 6,
 )
 @TypeConverters(PropertyListConverter::class)
 abstract class RentNearDataBase : RoomDatabase() {

@@ -5,14 +5,14 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(
-    tableName = "properties"
+    tableName = "properties",
 )
 data class PropertyEntity(
     @PrimaryKey val id: String,
     val title: String,
     val description: String,
     val area: String,
-    val address:String,
+    val address: String,
     val latitude: Double,
     val longitude: Double,
     val propertyType: String,
@@ -27,14 +27,5 @@ data class PropertyEntity(
     val imageUrls: List<String>,
     val videoUrl: String?,
     val createdAt: String,
-    val updatedAt: String
-)
-
-data class ExpensesEntity(
-
-    val monthlyServiceCharge: Int,
-    val monthlyUtilitiesEstimate: Int,
-    val monthlyParkingFee: Int,
-    val securityDeposit: Int
-
+    val updatedAt: String,
 )

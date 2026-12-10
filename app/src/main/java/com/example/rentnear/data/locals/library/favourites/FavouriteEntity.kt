@@ -1,8 +1,9 @@
-package com.example.rentnear.data.locals.property
+package com.example.rentnear.data.locals.library.favourites
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import com.example.rentnear.data.locals.AccountEntity
+import com.example.rentnear.data.locals.account.AccountEntity
+import com.example.rentnear.data.locals.property.PropertyEntity
 
 @Entity(
     tableName = "favourites",
@@ -10,19 +11,19 @@ import com.example.rentnear.data.locals.AccountEntity
     foreignKeys = [
         ForeignKey(
             entity = AccountEntity::class,
-            parentColumns = ["email"],
+            parentColumns = ["id"],
             childColumns = ["accountId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE,
         ),
         ForeignKey(
             entity = PropertyEntity::class,
             parentColumns = ["id"],
             childColumns = ["propertyId"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ]
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
 )
 data class FavouriteEntity(
-    val accountId: String,
-    val propertyId: String
+    val accountId: Int,
+    val propertyId: String,
 )

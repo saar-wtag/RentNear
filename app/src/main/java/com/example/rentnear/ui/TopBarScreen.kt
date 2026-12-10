@@ -17,24 +17,23 @@ import androidx.compose.ui.Modifier
 fun TopBarScreen(
     title: String,
     onProfileClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-   return  TopAppBar(
-       colors = TopAppBarDefaults.topAppBarColors(
-           containerColor = MaterialTheme.colorScheme.background
-       ),
-       actions = {
-           IconButton(onClick = onProfileClick) {
-               Icon(
-                   imageVector = Icons.Default.AccountCircle,
-                   contentDescription = "${title}",
-                   tint = MaterialTheme.colorScheme.onBackground
-               )
-           }
-       },
-        title = {
-            Text(title)
-        },
-       modifier = modifier
-    )
-}
+    modifier: Modifier = Modifier,
+) = TopAppBar(
+    colors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+        ),
+    actions = {
+        IconButton(onClick = onProfileClick) {
+            Icon(
+                imageVector = Icons.Default.AccountCircle,
+                contentDescription = "$title",
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+    },
+    title = {
+        Text(title)
+    },
+    modifier = modifier,
+)

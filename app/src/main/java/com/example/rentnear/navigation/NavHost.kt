@@ -4,28 +4,18 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.rentnear.Screens.ProfileScreen
-import com.example.rentnear.data.auth.SessionManager
-import com.example.rentnear.rentNearNavigationBar
-
+import com.example.rentnear.ui.profile.ProfileScreen
 
 val PROFILE_TRANSITION_MS = 260
+
 @Composable
-fun RentNearNavHost(
-) {
+fun RentNearNavHost() {
     val navController = rememberNavController()
 
     NavHost(
@@ -47,8 +37,8 @@ fun RentNearNavHost(
             },
             popExitTransition = {
                 slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(PROFILE_TRANSITION_MS))
-            }
-        ){
+            },
+        ) {
             ProfileScreen(
                 onBackClick = { navController.popBackStack() },
             )

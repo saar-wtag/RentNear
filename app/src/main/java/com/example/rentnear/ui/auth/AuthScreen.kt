@@ -39,18 +39,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.rentnear.R
-import com.example.rentnear.Screens.ProfileScreen
 import com.example.rentnear.ui.states.AuthState
-import com.example.rentnear.ui.theme.RentNearTheme
 import com.example.rentnear.ui.viewModels.AuthviewModel
 
 @Composable
 fun AuthScreen(
     state: AuthState,
-    viewmodel: AuthviewModel
+    viewmodel: AuthviewModel,
 ) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -58,35 +55,36 @@ fun AuthScreen(
     var isRemembered by rememberSaveable { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
-            .imePadding()
-          ,
-        contentAlignment = Alignment.Center
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .safeDrawingPadding()
+                .imePadding(),
+        contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-            ,
-            verticalArrangement = Arrangement.Center
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_rentnear),
                 contentDescription = null,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .size(56.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(56.dp),
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "RentNear",
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
             )
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -99,19 +97,19 @@ fun AuthScreen(
                     leadingIcon = {
                         Icon(
                             Icons.Filled.Person,
-                            contentDescription = null
+                            contentDescription = null,
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.isLoading,
                     singleLine = true,
-                    isError = state.nameError != null
+                    isError = state.nameError != null,
                 )
                 if (state.nameError != null) {
                     Text(
                         text = state.nameError,
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -123,18 +121,19 @@ fun AuthScreen(
                 onValueChange = { email = it },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                    ),
                 enabled = !state.isLoading,
                 singleLine = true,
-                isError = state.emailError != null
+                isError = state.emailError != null,
             )
             if (state.emailError != null) {
                 Text(
                     text = state.emailError,
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
 
@@ -147,18 +146,19 @@ fun AuthScreen(
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                    ),
                 enabled = !state.isLoading,
                 singleLine = true,
-                isError = state.passwordError != null
+                isError = state.passwordError != null,
             )
             if (state.passwordError != null) {
                 Text(
                     text = state.passwordError,
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -167,28 +167,26 @@ fun AuthScreen(
                 Text(
                     text = state.message,
                     color = if (state.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
             // remember me
 
-            if(!state.registering){
+            if (!state.registering) {
                 Row(
                     modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-
-                    ) {
+                ) {
                     Checkbox(
                         checked = isRemembered,
-                        onCheckedChange = { isRemembered = it }
+                        onCheckedChange = { isRemembered = it },
                     )
                     Text(
                         "Remember Me",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-
                 }
             }
 
@@ -203,7 +201,7 @@ fun AuthScreen(
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
+                        strokeWidth = 2.dp,
                     )
                 } else {
                     Text(if (state.registering) "Create an Account" else "Sign In")
@@ -219,7 +217,8 @@ fun AuthScreen(
                     email = ""
                     password = ""
                     isRemembered = false
-                    viewmodel.showRegistration(!state.registering) },
+                    viewmodel.showRegistration(!state.registering)
+                },
             ) {
                 Text(stringResource(if (state.registering) R.string.auth_go_sign_in else R.string.auth_go_sign_up))
             }

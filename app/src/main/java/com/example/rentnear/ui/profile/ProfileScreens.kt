@@ -1,4 +1,4 @@
-package com.example.rentnear.Screens
+package com.example.rentnear.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,12 +33,12 @@ import com.example.rentnear.ui.viewModels.ProfileViewModel
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
-    viewModel: ProfileViewModel = hiltViewModel()
+    viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val profileUiStat by viewModel.profileUiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        modifier= Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = {
@@ -46,33 +46,31 @@ fun ProfileScreen(
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = onBackClick
+                        onClick = onBackClick,
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Profile Back button"
+                            contentDescription = "Profile Back button",
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-
             Box(
                 modifier = Modifier.size(88.dp),
-                contentAlignment = Alignment.Center
-            ){
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = "Profile Pic",
                     modifier = Modifier.size(44.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
             Text(
@@ -88,12 +86,10 @@ fun ProfileScreen(
                 textAlign = TextAlign.Center,
             )
 
-
-
             Button(
                 onClick = {
-                  viewModel.logout()
-                }
+                    viewModel.logout()
+                },
             ) {
                 Text("Logout")
             }
@@ -104,7 +100,7 @@ fun ProfileScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun ProfileScreenPreview() {
-    RentNearTheme{
+    RentNearTheme {
         ProfileScreen(
             onBackClick = {},
         )

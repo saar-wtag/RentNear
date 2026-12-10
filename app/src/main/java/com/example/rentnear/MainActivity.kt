@@ -16,11 +16,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.navigation.RentNearNavHost
 import com.example.rentnear.ui.auth.AuthScreen
-import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.theme.RentNearTheme
+import com.example.rentnear.ui.viewModels.AuthviewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -28,17 +27,17 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var sessionManager: SessionManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-
             val authState by authViewModel.authState.collectAsStateWithLifecycle()
             val currentSession by authViewModel.currentSesssion.collectAsStateWithLifecycle()
             val sessionRestorationState by authViewModel.sessionRestorationStatus.collectAsStateWithLifecycle()
             val loggedIn by sessionManager.isLoggedIn.collectAsStateWithLifecycle(initialValue = false)
 
-            Log.d("session", "currentSession: ${currentSession}, sessionRestorationState: ${sessionRestorationState}, loggedIn: ${loggedIn}")
+            Log.d("session", "currentSession: $currentSession, sessionRestorationState: $sessionRestorationState, loggedIn: $loggedIn")
             RentNearTheme {
 //                 if(!loggedIn)
 //                 {
@@ -48,22 +47,19 @@ class MainActivity : ComponentActivity() {
 //                     RentNearNavHost()
 //                 }
                 when {
-                    currentSession != null && loggedIn-> RentNearNavHost()
-//                    true -> RentNearNavHost()
+//                    currentSession != null && loggedIn-> RentNearNavHost()
+                    true -> RentNearNavHost()
                     sessionRestorationState -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.TopCenter,
-
                         ) {
-
                             CircularProgressIndicator()
                         }
                     }
                     else -> {
                         AuthScreen(authState, authViewModel)
                     }
-
                 }
             }
         }

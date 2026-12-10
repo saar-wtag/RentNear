@@ -4,14 +4,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.2.10"
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+    alias(libs.plugins.ktlint)
 }
 
 android {
     namespace = "com.example.rentnear"
     compileSdk {
-        version = release(37){
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
@@ -41,7 +43,6 @@ android {
 }
 
 dependencies {
-
 
     implementation(libs.androidx.compose.foundation.layout)
     val room_version = "2.8.5"
