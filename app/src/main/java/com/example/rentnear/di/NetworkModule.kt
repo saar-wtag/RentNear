@@ -1,6 +1,7 @@
 package com.example.rentnear.di
 
 import com.example.rentnear.data.locals.property.propertyApi
+import com.example.rentnear.data.remote.MapBoxApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,8 +10,10 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -56,4 +59,31 @@ object NetworkModule {
     @Provides
     @Singleton
     fun ProvideSampleApi(retrofit: Retrofit): propertyApi = retrofit.create(propertyApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("MapboxRetrofit")
+    fun ProvideMapBoxService(): Retrofit{
+
+        val json = Json {
+            ignoreUnknownKeys = true
+        }
+        return Retrofit.Builder()
+            .baseUrl("https://api.mapbox.com/")
+            .addConverterFactory(  json.asConverterFactory(
+                "application/json".toMediaType()
+            ))
+            .build()
+    }
+    @Provides
+    @Singleton
+    fun provideGeocodingApi(
+        @Named("MapboxRetrofit")
+        retrofit: Retrofit
+    ): MapBoxApi {
+        return retrofit.create(
+            MapBoxApi::class.java
+        )
+    }
+
 }

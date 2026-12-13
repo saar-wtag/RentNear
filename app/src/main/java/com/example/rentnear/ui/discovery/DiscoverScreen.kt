@@ -1,5 +1,4 @@
 package com.example.rentnear.ui.discovery
-
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -41,8 +40,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rentnear.BuildConfig
+import com.example.rentnear.ui.discovery.components.DisplayCurrentLocation
 import com.example.rentnear.ui.discovery.components.SortDropdown
+import com.example.rentnear.ui.discovery.components.SortType
+import com.example.rentnear.ui.discovery.utils.LocationRequester
 import com.example.rentnear.ui.viewModels.AuthviewModel
+import com.example.rentnear.ui.viewModels.LocationViewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,15 +54,40 @@ import com.example.rentnear.ui.viewModels.PropertyViewModel
 fun DiscoverScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
+    locationViewModel: LocationViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
     val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
     val favourites by viewModel.favouriteIds.collectAsStateWithLifecycle()
     var showBottomSheet by remember { mutableStateOf(false) }
+    val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
+
+    // start tacking location
+    LocationRequester(
+        onLocationUpdate = { latitude, longitude ->
+            Log.d("location", "$latitude, $longitude")
+
+            // nearest Distanced houses
+            viewModel.updateLocation(latitude, longitude)
+
+            // get the current address
+            locationViewModel.getAddress(
+                latitude,
+                longitude,
+                accessToken = BuildConfig.MAPBOX_ACCESS_TOKEN
+            )
+        },
+        onPermissionDenied = {
+            // if denied, then show the default results
+            if(state.sortType == SortType.DISTANCE){
+                viewModel.onSortType(SortType.DEFAULT)
+            }
+        }
+    )
+
 
     Log.d("properties", "${state.properties.size}")
-
     Column(
         modifier =
             Modifier
@@ -66,6 +95,14 @@ fun DiscoverScreen(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
+
+        DisplayCurrentLocation(
+            address = locationState.address,
+            isLoading = locationState.isLoading,
+            error = locationState.error
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
@@ -120,7 +157,6 @@ fun DiscoverScreen(
                 viewModel.onPropertyTypeChange(it)
             },
         )
-
         // Number of porperty
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
@@ -131,7 +167,6 @@ fun DiscoverScreen(
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
             )
-
 //            Text("sort by",
 //                color = MaterialTheme.colorScheme.primary,
 //                style = MaterialTheme.typography.bodyMedium,)
@@ -144,10 +179,7 @@ fun DiscoverScreen(
                     viewModel.onSortType(sortType)
                 }
             )
-
-
         }
-
         // show loading indicator and properties
         when {
             state.isRefreshing && !state.isLoading -> {
@@ -211,7 +243,6 @@ fun DiscoverScreen(
             }
         }
     }
-
     // BottomSheet Filter view
     if (showBottomSheet) {
         BottomSheetFilter(

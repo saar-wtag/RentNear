@@ -24,7 +24,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthviewModel by viewModels()
-
     @Inject
     lateinit var sessionManager: SessionManager
 
@@ -39,13 +38,7 @@ class MainActivity : ComponentActivity() {
 
             Log.d("session", "currentSession: $currentSession, sessionRestorationState: $sessionRestorationState, loggedIn: $loggedIn")
             RentNearTheme {
-//                 if(!loggedIn)
-//                 {
-//                     AuthScreen(authState, authViewModel)
-//                 }else
-//                 {
-//                     RentNearNavHost()
-//                 }
+
                 when {
                     currentSession != null && loggedIn-> RentNearNavHost()
 //                    true -> RentNearNavHost()

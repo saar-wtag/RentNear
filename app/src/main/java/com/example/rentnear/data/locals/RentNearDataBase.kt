@@ -14,7 +14,7 @@ import com.example.rentnear.utils.PropertyListConverter
 @Database(
     entities = [AccountEntity::class, PropertyEntity::class, FavouriteEntity::class],
     exportSchema = true,
-    version = 8,
+    version = 9,
 )
 @TypeConverters(PropertyListConverter::class)
 abstract class RentNearDataBase : RoomDatabase() {

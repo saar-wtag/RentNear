@@ -47,9 +47,7 @@ fun LibraryScreen(
 
         LibraryTabs(
             selectedTabIndex = selectedTabIndex,
-
             savedCount = favouriteProperties.size,
-
             onTabSelected = {
                 selectedTabIndex = it
             }

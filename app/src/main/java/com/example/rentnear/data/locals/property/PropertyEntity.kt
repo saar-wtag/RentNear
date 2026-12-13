@@ -4,13 +4,28 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.rentnear.data.locals.account.AccountEntity
 import java.time.Instant
 @Entity(
     tableName = "properties",
+    foreignKeys = [
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["ownerId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+    ],
+    indices = [
+        Index(value = ["ownerId"])
+    ]
 )
 data class PropertyEntity(
     @PrimaryKey val id: String,
+    val ownerId: Int?  = null,
     val title: String,
     val description: String,
     val area: String,

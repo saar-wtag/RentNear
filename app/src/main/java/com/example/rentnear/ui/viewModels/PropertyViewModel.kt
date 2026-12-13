@@ -288,7 +288,7 @@ class PropertyViewModel
                 if (userLocation != null) {
                     properties.sortedBy { calculateDistance(userLocation, it) }
                 } else {
-                    emptyList()
+                    properties
                 }
             }
             SortType.RECENTLY_ADDED -> {
