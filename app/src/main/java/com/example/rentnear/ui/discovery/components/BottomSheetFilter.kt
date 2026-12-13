@@ -149,16 +149,16 @@ fun BottomSheetFilter(
         }
     }
 }
-
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-)
-@Composable
-fun BottomSheetFilterPreview() {
-    BottomSheetFilter(
-        onApply = {},
-        currentFilters = PropertyFilter(),
-        onDismissRequest = {},
-    )
-}
+//
+//@Preview(
+//    showBackground = true,
+//    showSystemUi = true,
+//)
+//@Composable
+//fun BottomSheetFilterPreview() {
+//    BottomSheetFilter(
+//        onApply = {},
+//        currentFilters = PropertyFilter(),
+//        onDismissRequest = {},
+//    )
+//}

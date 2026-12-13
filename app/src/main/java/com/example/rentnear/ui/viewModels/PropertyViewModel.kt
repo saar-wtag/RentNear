@@ -140,20 +140,20 @@ class PropertyViewModel
         fun matchFilters(
             property: PropertyEntity,
             filters: PropertyFilter,
-        ): Boolean =
-            (
-                (
-                    filters.propertyType == "All" ||
-                        property.propertyType.equals(filters.propertyType, ignoreCase = true) &&
-                        (filters.minPrice == null || property.monthlyRent >= filters.minPrice) &&
-                        (filters.maxPrice == null || property.monthlyRent <= filters.maxPrice) &&
-                        (filters.minBedrooms == null || property.bedrooms >= filters.minBedrooms) &&
-                        (filters.maxBedrooms == null || property.bedrooms <= filters.maxBedrooms) &&
-                        (filters.minBathrooms == null || property.bathrooms >= filters.minBathrooms) &&
-                        (filters.facilities.isEmpty() || filters.facilities.all { facility -> property.facilities.contains(facility) }) &&
-                        (filters.location.isEmpty() || property.address.contains(filters.location, ignoreCase = true))
-                )
-            )
+        ): Boolean {
+            val matchesPropertyType = filters.propertyType == "All" || property.propertyType.equals(filters.propertyType, ignoreCase = true)
+            val matchesPrice = (filters.minPrice == null || property.monthlyRent >= filters.minPrice) &&
+                    (filters.maxPrice == null || property.monthlyRent <= filters.maxPrice)
+            val matchesBedrooms = (filters.minBedrooms == null || property.bedrooms >= filters.minBedrooms) &&
+                    (filters.maxBedrooms == null || property.bedrooms <= filters.maxBedrooms)
+            val matchesBathrooms = filters.minBathrooms == null || property.bathrooms >= filters.minBathrooms
+            val matchesFacilities = filters.facilities.isEmpty() || filters.facilities.all { facility -> property.facilities.contains(facility) }
+            val matchesLocation = filters.location.isEmpty() || 
+                    property.address.contains(filters.location, ignoreCase = true) || 
+                    property.area.contains(filters.location, ignoreCase = true)
+
+            return matchesPropertyType && matchesPrice && matchesBedrooms && matchesBathrooms && matchesFacilities && matchesLocation
+        }
         fun updateLocation(
             latitude: Double,
             longitude: Double
