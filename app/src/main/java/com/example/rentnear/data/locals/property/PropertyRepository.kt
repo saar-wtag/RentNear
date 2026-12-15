@@ -8,7 +8,9 @@ import com.example.rentnear.utils.toEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class PropertyRepository
     @Inject
     constructor(

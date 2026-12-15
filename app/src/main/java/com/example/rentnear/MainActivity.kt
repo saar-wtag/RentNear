@@ -35,8 +35,8 @@ class MainActivity : ComponentActivity() {
             val currentSession by authViewModel.currentSesssion.collectAsStateWithLifecycle()
             val sessionRestorationState by authViewModel.sessionRestorationStatus.collectAsStateWithLifecycle()
             val loggedIn by sessionManager.isLoggedIn.collectAsStateWithLifecycle(initialValue = false)
-
             Log.d("session", "currentSession: $currentSession, sessionRestorationState: $sessionRestorationState, loggedIn: $loggedIn")
+
             RentNearTheme {
 
                 when {

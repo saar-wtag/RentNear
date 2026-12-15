@@ -64,8 +64,7 @@ fun DiscoverScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
 
-
-    // start tacking location
+    // start tracking location
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
             Log.d("location", "$latitude, $longitude")
@@ -87,7 +86,6 @@ fun DiscoverScreen(
             }
         }
     )
-
 
     Log.d("properties", "${state.properties.size}")
     Column(

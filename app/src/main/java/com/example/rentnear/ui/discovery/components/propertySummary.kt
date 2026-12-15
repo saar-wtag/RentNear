@@ -35,7 +35,7 @@ fun propertySummary(property: PropertyEntity,
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(property.title, style = MaterialTheme.typography.titleMedium)
-        Text(  style = MaterialTheme.typography.bodySmall, text= (if (property.address.isNotBlank()) property.address else property.area  ) + " • ${distanceInKm} km away")
+        Text(  style = MaterialTheme.typography.bodySmall, text= (if (property.address.isNotBlank()) property.address else property.area  ) + " • ${distanceInKm}")
         Text(
             text =
                 "${property.bedrooms} Beds • " +
