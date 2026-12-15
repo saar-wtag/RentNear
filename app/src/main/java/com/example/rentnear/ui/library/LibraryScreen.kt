@@ -26,9 +26,9 @@ import com.example.rentnear.data.locals.library.LibraryTabs
 import com.example.rentnear.data.locals.library.SavedPropertiesScreen
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.propertyApi
+import com.example.rentnear.ui.library.components.MyListingPropertyScreen
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
-
 
 
 @Composable
@@ -37,6 +37,7 @@ fun LibraryScreen(
     authViewModel: AuthviewModel = hiltViewModel()
 ) {
     val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
+    val myListings by viewModel.myListings.collectAsStateWithLifecycle()
     val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var selectedTabIndex by rememberSaveable {mutableIntStateOf(0) }
@@ -82,6 +83,12 @@ fun LibraryScreen(
                             Log.d("propertyId", "${propertyId}")
                         }
                     )
+                }
+                1 -> {
+                    MyListingPropertyScreen(
+                        myListings = myListings,
+                    )
+
                 }
             }
         }

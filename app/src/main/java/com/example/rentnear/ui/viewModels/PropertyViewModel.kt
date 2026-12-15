@@ -12,7 +12,6 @@ import com.example.rentnear.ui.states.PropertyFilter
 import com.example.rentnear.ui.states.PropertyState
 import com.example.rentnear.ui.states.UserLocationState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -208,6 +207,19 @@ class PropertyViewModel
                 initialValue = emptyList(),
             )
 
+    val myListings =   sessionManager.currentSession
+        .flatMapLatest { session ->
+            val email = session?.email
+            if (!email.isNullOrEmpty()) {
+                propertyRepository.obverseMylings(email)
+            } else {
+                flowOf(emptyList())
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList(),
+        )
     init {
         refreshProperties()
     }

@@ -52,6 +52,6 @@ fun String.toRelativeTime(): String {
             DateUtils.FORMAT_ABBREV_RELATIVE,
         ).toString()
     } catch (e: Exception) {
-        this // Fallback if the string is malformed or empty
+        this
     }
 }

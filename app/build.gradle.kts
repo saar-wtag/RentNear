@@ -91,6 +91,12 @@ dependencies {
 
     // google play service
     implementation("com.google.android.gms:play-services-location:21.4.0")
+
+    // mapbox
+    implementation("com.mapbox.maps:android-ndk27:11.37.0")
+    implementation("com.mapbox.extension:maps-compose-ndk27:11.37.0")
+
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

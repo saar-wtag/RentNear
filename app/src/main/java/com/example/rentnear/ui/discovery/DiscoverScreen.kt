@@ -55,6 +55,7 @@ fun DiscoverScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
+    propertyViewModel: PropertyViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
@@ -62,6 +63,7 @@ fun DiscoverScreen(
     val favourites by viewModel.favouriteIds.collectAsStateWithLifecycle()
     var showBottomSheet by remember { mutableStateOf(false) }
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
+
 
     // start tacking location
     LocationRequester(

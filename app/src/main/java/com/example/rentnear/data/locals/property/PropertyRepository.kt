@@ -19,9 +19,7 @@ class PropertyRepository
     ) {
         // Properties Entity
         val properties: Flow<List<PropertyEntity>> = dao.observeAll()
-
         fun singleProperty(id: String): Flow<PropertyEntity> = dao.SingleProperty(id)
-
         suspend fun refreshAll() {
             val res = api.fetchProperties()
 
@@ -73,4 +71,12 @@ class PropertyRepository
 
             return favouritedao.toggle(user.id, propertyId)
         }
+
+    suspend fun obverseMylings(accountEmail: String): Flow<List<PropertyEntity>> {
+        val user = accountDao.findByEmail(accountEmail)
+        if (user == null) {
+            return emptyFlow()
+        }
+        return dao.observeMyListings(user.id)
+    }
     }
