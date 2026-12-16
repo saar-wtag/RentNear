@@ -19,3 +19,6 @@ sealed class NavBarRoutes {
 
 @Serializable
 data object ProfileRoute
+
+@Serializable
+data class DetailsRoute(val propertyId: String)

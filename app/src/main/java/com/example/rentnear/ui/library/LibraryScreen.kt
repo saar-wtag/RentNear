@@ -34,7 +34,8 @@ import com.example.rentnear.ui.viewModels.PropertyViewModel
 @Composable
 fun LibraryScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
-    authViewModel: AuthviewModel = hiltViewModel()
+    authViewModel: AuthviewModel = hiltViewModel(),
+    onViewDetails: (String) -> Unit = {}
 ) {
     val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
     val myListings by viewModel.myListings.collectAsStateWithLifecycle()
@@ -80,7 +81,7 @@ fun LibraryScreen(
                         },
                         onPropertyClick = {
                             propertyId ->
-                            Log.d("propertyId", "${propertyId}")
+                            onViewDetails(propertyId)
                         }
                     )
                 }

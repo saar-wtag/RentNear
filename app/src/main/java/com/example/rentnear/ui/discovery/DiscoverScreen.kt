@@ -55,7 +55,7 @@ fun DiscoverScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
-    propertyViewModel: PropertyViewModel = hiltViewModel()
+    onViewDetails: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
@@ -233,7 +233,9 @@ fun DiscoverScreen(
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                 }
                             },
-                            onClick = {},
+                            onClick = {
+                                onViewDetails(property.id)
+                            },
                         )
                     }
                 }

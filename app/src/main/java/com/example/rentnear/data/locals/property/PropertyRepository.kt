@@ -34,7 +34,6 @@ class PropertyRepository
             dao.insertAll(convertedProperties)
         }
 
-        // Favourites Entity
 
         // fetch all the favourite propertiesIds
         suspend fun favourites(accountEmail: String): Flow<List<String>> {
@@ -81,4 +80,8 @@ class PropertyRepository
         }
         return dao.observeMyListings(user.id)
     }
+
+
+
+
     }

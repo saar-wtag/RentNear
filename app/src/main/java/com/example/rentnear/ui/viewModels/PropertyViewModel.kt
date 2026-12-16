@@ -207,6 +207,8 @@ class PropertyViewModel
                 initialValue = emptyList(),
             )
 
+
+
     val myListings =   sessionManager.currentSession
         .flatMapLatest { session ->
             val email = session?.email
@@ -255,16 +257,6 @@ class PropertyViewModel
         }
     }
 
-    // favourite properties
-    fun favouriteIds(accoundId: String) {
-        viewModelScope.launch {
-            try {
-                propertyRepository.favourites(accoundId)
-            } catch (e: Exception) {
-                _error.value = "Unable to load favourite properties"
-            }
-        }
-    }
 
     // toggle favourite property
     fun toggleFavouriteProperty(
@@ -310,5 +302,8 @@ class PropertyViewModel
             }
         }
     }
+
+
+
 
     }

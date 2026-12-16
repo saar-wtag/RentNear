@@ -43,7 +43,7 @@ fun PropertyPreviewCard(
     address: String,
     monthlyRent: Int,
     imageModel: Any? = null,
-    onViewDetails: (() -> Unit)? = null,
+    onViewDetails: ((String) -> Unit)? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -108,7 +108,9 @@ fun PropertyPreviewCard(
             }
 
             Button(
-                onClick = { onViewDetails?.invoke() },
+                onClick = {
+                    onViewDetails?.invoke(property.id)
+                },
                 enabled = onViewDetails != null,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),

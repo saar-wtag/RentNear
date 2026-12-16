@@ -66,8 +66,8 @@ private val MapTeal = Color(0xFF07665F)
 fun MapScreen(
     propertyViewModel: PropertyViewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
-    onViewDetails:((PropertyEntity)->Unit)? = null
-    ) {
+    onViewDetails: ((String) -> Unit)? = null
+) {
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
     val state by propertyViewModel.propertyState.collectAsStateWithLifecycle()
 
@@ -200,9 +200,7 @@ fun MapScreen(
                             address = property.address,
                             monthlyRent = property.monthlyRent,
                             imageModel = property.imageUrls.firstOrNull(),
-                            onViewDetails = {
-                                onViewDetails?.invoke(property)
-                            }
+                            onViewDetails = onViewDetails
                         )
                     }
                 }
