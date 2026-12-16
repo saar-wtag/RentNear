@@ -167,9 +167,6 @@ fun DiscoverScreen(
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
             )
-//            Text("sort by",
-//                color = MaterialTheme.colorScheme.primary,
-//                style = MaterialTheme.typography.bodyMedium,)
             SortDropdown(
 
                 selectedSort = state.sortType,

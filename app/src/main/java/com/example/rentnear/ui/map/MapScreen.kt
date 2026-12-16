@@ -194,19 +194,12 @@ fun MapScreen(
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         shape = RoundedCornerShape(18.dp),
                     ) {
-//                        Text(
-//                            text = "৳${property.monthlyRent}/mo",
-//                            modifier = Modifier.padding(16.dp),
-//                            color = MapTeal,
-//                            fontWeight = FontWeight.Bold,
-//                        )
-
                         PropertyPreviewCard(
                             property = property,
                             title = property.title,
                             address = property.address,
                             monthlyRent = property.monthlyRent,
-                            imageModel = property.imageUrls[0],
+                            imageModel = property.imageUrls.firstOrNull(),
                             onViewDetails = {
                                 onViewDetails?.invoke(property)
                             }
