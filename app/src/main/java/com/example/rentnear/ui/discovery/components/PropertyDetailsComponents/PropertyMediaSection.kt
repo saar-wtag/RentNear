@@ -119,9 +119,7 @@ fun PropertyMediaSection(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
 
                 ) {
-
                     repeat(imageUrls.size) { index ->
-
                         Box(
                             modifier = Modifier
                                 .size(
@@ -139,32 +137,26 @@ fun PropertyMediaSection(
                                 )
                         )
                     }
-
                     Text(
                         text = "${pagerState.currentPage + 1}/${imageUrls.size}",
                         color = Color.White,
                         fontSize = 10.sp
                     )
                 }
-
             } else {
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightTeal),
-
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-
                     Icon(
                         imageVector = Icons.Outlined.Image,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = PrimaryTeal
                     )
-
                     Text(
                         text = "No images available",
                         color = PrimaryTeal,

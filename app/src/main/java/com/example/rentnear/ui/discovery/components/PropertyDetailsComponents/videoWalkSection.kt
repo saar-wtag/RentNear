@@ -48,7 +48,6 @@ fun VideoWalkthroughBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
 
     ) {
-
         Icon(
             imageVector = Icons.Filled.PlayCircle,
             contentDescription = "Play Video",
@@ -59,17 +58,14 @@ fun VideoWalkthroughBar(
             },
             modifier = Modifier.size(32.dp)
         )
-
         Column(
             modifier = Modifier.weight(1f)
         ) {
-
             Text(
                 text = "Video Walkthrough",
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp
             )
-
             Text(
                 text = if (hasVideo) {
                     "Explore the property"
@@ -81,7 +77,6 @@ fun VideoWalkthroughBar(
                 color = SecondaryText
             )
         }
-
         Icon(
             imageVector = Icons.Default.Fullscreen,
             contentDescription = "Fullscreen Video",

@@ -1,19 +1,27 @@
 package com.example.rentnear.ui.discovery.components
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDescription
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDetailsTopBar
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyFeatureSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyMediaSection
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
 
 
@@ -48,17 +56,70 @@ fun PropertyDetailsScreen(
          },
          bottomBar = {}
     ) { innerPadding ->
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            PropertyMediaSection(
-                imageUrls = property?.imageUrls ?: emptyList(),
-                videoUrl = property?.videoUrl,
-                onVideoClick = { /* Handle video click */ }
-            )
+
+            when{
+                propertyState.isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = PrimaryTeal
+                        )
+                    }
+                }
+                propertyState.error != null -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+
+                        contentAlignment = Alignment.Center
+                    ) {
+
+                        Text(
+                            text = propertyState.error ?: "Something went wrong",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                property != null -> {
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+
+                       item {
+                           PropertyMediaSection(
+                               imageUrls = property?.imageUrls ?: emptyList(),
+                               videoUrl = property?.videoUrl,
+                               onVideoClick = { TODO()}
+                           )
+                       }
+                    // property overvieew
+                        item {
+                            PropertyOverViewSection(property)
+                        }
+                        item {
+                            PropertyFeatureSection(property)
+                        }
+                        // description
+                        item {
+                            PropertyDescription(
+                                title = "Description",
+                                description = property.description
+                            )
+                        }
+                        // location
+                        item {  }
+
+                }
+            }
+            }
         }
     }
-}
