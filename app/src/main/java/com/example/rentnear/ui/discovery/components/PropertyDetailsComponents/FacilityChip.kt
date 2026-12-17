@@ -21,14 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
-val onBackground = Color(0xFF0F172A)
-val onSurface = Color(0xFF0F172A)
 val PrimaryTeal = Color(0xFF00695C)
-val LightTeal = Color(0xFFD9F7F1)
-val ScreenBackground = Color(0xFFF5F7F6)
 val BorderColor = Color(0xFFE7ECE9)
-val SecondaryText = Color(0xFFAFAFAF)
 val PrimaryText = Color(0xFF202824)
 
 @Composable

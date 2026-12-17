@@ -98,7 +98,6 @@ fun RentalExpenseSection(
             )
         }
 
-        // Total monthly expense
         Row(
             modifier = Modifier
                 .fillMaxWidth()

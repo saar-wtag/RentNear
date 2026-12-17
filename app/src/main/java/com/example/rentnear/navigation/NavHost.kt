@@ -59,9 +59,6 @@ fun RentNearNavHost() {
                     context.startActivity(Intent(Intent.ACTION_VIEW, uri))
 
                 },
-                onSaveClick = {
-                    TODO()
-                },
             )
 
         }

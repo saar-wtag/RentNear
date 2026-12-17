@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +25,6 @@ import com.example.rentnear.ui.discovery.components.PrimaryTeal
 import com.example.rentnear.ui.discovery.components.SecondaryText
 
 
-val videoBg = Color(0xFFEEF1EF)
 @Composable
 fun VideoWalkthroughBar(
     videoUrl: String?,
@@ -37,7 +37,7 @@ fun VideoWalkthroughBar(
 
         modifier = Modifier
             .fillMaxWidth()
-            .background(videoBg)
+            .background(MaterialTheme.colorScheme.background)
             .clickable(enabled = hasVideo) {
                 videoUrl?.let(onVideoClick)
             }

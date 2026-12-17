@@ -40,7 +40,6 @@ fun PropertyDetailsTopBar(
 
     TopAppBar(
         title = {
-
             Text(
                 text = "Property Details",
                 fontSize = 18.sp,
@@ -77,7 +76,6 @@ fun PropertyDetailsTopBar(
                     } else {
                         "Add to favorites"
                     },
-
                     tint = if (isFavorite) {
                         MaterialTheme.colorScheme.secondary
                     } else {
@@ -104,7 +102,6 @@ fun PropertyDetailsTopBar(
                 }
             }
         },
-
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.White
         )

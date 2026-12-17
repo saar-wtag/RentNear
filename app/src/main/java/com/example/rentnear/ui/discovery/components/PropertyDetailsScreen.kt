@@ -1,6 +1,7 @@
 package com.example.rentnear.ui.discovery.components
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +44,7 @@ import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.Re
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.SavePropertyBottomBar
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
-
+import android.content.Intent.ACTION_SEND
 
 val PrimaryTeal = Color(0xFF00695C)
 val LightTeal = Color(0xFFD9F7F1)
@@ -57,8 +58,6 @@ fun PropertyDetailsScreen(
     onBackClick: () -> Unit,
     onProfileClick: () -> Unit,
     onMapClick: (Double, Double, PropertyEntity) -> Unit = { _, _, _-> },
-    onSaveClick:(id: String)->Unit,
-    isFavorite: Boolean = false,
     propertyDetailsViewModel: PropertyDetailsViewModel = hiltViewModel(),
     propertyViewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
@@ -70,8 +69,6 @@ fun PropertyDetailsScreen(
     val favIds by propertyViewModel.favouriteIds.collectAsStateWithLifecycle()
     val context =  LocalContext.current
     var isFav = propertyId in favIds
-
-
     Log.d("PropetyDetails", "${favIds}")
     Scaffold(
         containerColor = ScreenBackground,
@@ -79,7 +76,23 @@ fun PropertyDetailsScreen(
              PropertyDetailsTopBar(
                  isFavorite = isFav,
                  onBackClick = onBackClick,
-                 onShareClick = { TODO("Share property") },
+                 onShareClick = {
+                        Log.d("share", "ShareButton Clicked")
+                     val content = buildString {
+                         appendLine("${property?.title}")
+                         appendLine("${property?.monthlyRent}/mon")
+                         appendLine("${property?.address}")
+                         appendLine("Bed - ${property?.bedrooms}, Bath - ${property?.bathrooms}")
+                     }
+                     val sendIntent: Intent = Intent().apply{
+                         action = ACTION_SEND
+                         type = "text/plain"
+                         putExtra(Intent.EXTRA_SUBJECT, "${property?.title}")
+                         putExtra(Intent.EXTRA_TEXT, "${content}")
+                     }
+                     val shareIntent = Intent.createChooser(sendIntent, "share property via")
+                     context.startActivity(shareIntent)
+                 },
                  onFavoriteClick = {
                      Log.d("favourite", "clicked")
                      propertyViewModel.toggleFavouriteProperty(property!!.id, session?.email) { isAdded ->
@@ -100,13 +113,22 @@ fun PropertyDetailsScreen(
              property?.let{
                  SavePropertyBottomBar(
                      onSaveClick = {
-                         onSaveClick(it.id)
+                         Log.d("favourite", "clicked")
+                         propertyViewModel.toggleFavouriteProperty(property!!.id, session?.email) { isAdded ->
+                             val message =
+                                 if (isAdded) {
+                                     "Added to favourites"
+                                 } else {
+                                     "Removed from favourites"
+                                 }
+                             Log.d("favourite", "Show Toast")
+                             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                         }
                      }
                  )
              }
          }
-    ) { innerPadding ->
-
+        )  { innerPadding ->
             when{
                 propertyState.isLoading -> {
                     Box(
@@ -189,17 +211,6 @@ fun PropertyDetailsScreen(
                                 title = "Description",
                                 description = property.description
                             )
-//                        }
-//                        // location
-//                        item {
-//                            PropertyLocationSection(
-//                                address = property.address,
-//                                area = property.area,
-//                                latitude = property.latitude,
-//                                longitude = property.longitude,
-//                                onMapClick = onMapClick
-//                            )
-//                        }
                         }
 
                         // Location
