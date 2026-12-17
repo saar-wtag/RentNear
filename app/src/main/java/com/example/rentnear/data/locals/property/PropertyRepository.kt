@@ -81,7 +81,4 @@ class PropertyRepository
         return dao.observeMyListings(user.id)
     }
 
-
-
-
     }

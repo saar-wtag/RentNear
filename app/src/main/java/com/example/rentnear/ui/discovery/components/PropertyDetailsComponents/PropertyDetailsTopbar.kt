@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.rentnear.ui.discovery.components.PrimaryTeal
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.Alignment
 
@@ -47,28 +48,21 @@ fun PropertyDetailsTopBar(
                 color = PrimaryText
             )
         },
-
         navigationIcon = {
-
             IconButton(onClick = onBackClick) {
-
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Go back"
                 )
             }
         },
-
         actions = {
-
             IconButton(onClick = onShareClick) {
-
                 Icon(
                     imageVector = Icons.Outlined.Share,
                     contentDescription = "Share Property"
                 )
             }
-
             IconButton(onClick = onFavoriteClick) {
 
                 Icon(
@@ -85,9 +79,9 @@ fun PropertyDetailsTopBar(
                     },
 
                     tint = if (isFavorite) {
-                        Color.Red
+                        MaterialTheme.colorScheme.secondary
                     } else {
-                        PrimaryText
+                        MaterialTheme.colorScheme.secondary
                     }
                 )
             }

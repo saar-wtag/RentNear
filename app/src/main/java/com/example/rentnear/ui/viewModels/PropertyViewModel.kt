@@ -179,7 +179,7 @@ class PropertyViewModel
         sessionManager.currentSession
             .flatMapLatest { session ->
                 val email = session?.email
-
+                Log.d("FAV", "${email}")
                 if (!email.isNullOrEmpty()) {
                     propertyRepository.favourites(email)
                 } else {
@@ -302,8 +302,6 @@ class PropertyViewModel
             }
         }
     }
-
-
 
 
     }

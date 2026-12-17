@@ -1,6 +1,8 @@
 package com.example.rentnear.ui.discovery.components
 
 import android.annotation.SuppressLint
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,11 +33,16 @@ import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.Pr
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
 import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.FacilitiesSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyLocationSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.RentalExpenseSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.SavePropertyBottomBar
+import com.example.rentnear.ui.viewModels.AuthviewModel
+import com.example.rentnear.ui.viewModels.PropertyViewModel
 
 
 val PrimaryTeal = Color(0xFF00695C)
@@ -53,20 +60,39 @@ fun PropertyDetailsScreen(
     onSaveClick:(id: String)->Unit,
     isFavorite: Boolean = false,
     propertyDetailsViewModel: PropertyDetailsViewModel = hiltViewModel(),
+    propertyViewModel: PropertyViewModel = hiltViewModel(),
+    authViewModel: AuthviewModel = hiltViewModel(),
 
 ) {
     val propertyState by propertyDetailsViewModel.propertyDetailState.collectAsStateWithLifecycle()
     val property = propertyState.property
+    val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
+    val favIds by propertyViewModel.favouriteIds.collectAsStateWithLifecycle()
     val context =  LocalContext.current
+    var isFav = propertyId in favIds
 
+
+    Log.d("PropetyDetails", "${favIds}")
     Scaffold(
         containerColor = ScreenBackground,
          topBar = {
              PropertyDetailsTopBar(
-                 isFavorite = false,
+                 isFavorite = isFav,
                  onBackClick = onBackClick,
                  onShareClick = { TODO("Share property") },
-                 onFavoriteClick = { TODO("Favouritbe property") },
+                 onFavoriteClick = {
+                     Log.d("favourite", "clicked")
+                     propertyViewModel.toggleFavouriteProperty(property!!.id, session?.email) { isAdded ->
+                         val message =
+                             if (isAdded) {
+                                 "Added to favourites"
+                             } else {
+                                 "Removed from favourites"
+                             }
+                         Log.d("favourite", "Show Toast")
+                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                     }
+                 },
                  onProfileClick = onProfileClick
              )
          },

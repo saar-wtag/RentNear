@@ -27,12 +27,9 @@ class PropertyDetailsViewModel @Inject constructor(
     // access the id from the route
     private val route   = savedStateHandle.toRoute<DetailsRoute>()
     private val propertyId = route.propertyId
-
-
     val propertyDetailState: StateFlow<PropertyDetailsState> =
         propertyRepository.singleProperty(propertyId)
             .map { entity ->
-
                     PropertyDetailsState(
                         property = entity,
                         isLoading = false,
