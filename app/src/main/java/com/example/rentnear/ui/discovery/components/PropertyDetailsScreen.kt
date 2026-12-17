@@ -31,6 +31,7 @@ import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.Pr
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
 import androidx.compose.foundation.layout.*
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.FacilitiesSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.RentalExpenseSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.SavePropertyBottomBar
 
@@ -115,7 +116,7 @@ fun PropertyDetailsScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
 
-                       item {
+                        item {
                            PropertyMediaSection(
                                imageUrls = property?.imageUrls ?: emptyList(),
                                videoUrl = property?.videoUrl,
@@ -142,20 +143,24 @@ fun PropertyDetailsScreen(
                                 utilities =
                                     property.expenses.monthlyUtilitiesEstimate.toDouble(),
 
-                                parkingFee =                // facilities
-//                        item {
-//                            FacilitiesSection(
-//                                facilities = property.facilities.map{
-//                                    it.toString()
-//                                }
-//                            )
-//                        }
-//                        // description
-//                        item {
-//                            PropertyDescription(
-//                                title = "Description",
-//                                description = property.description
-//                            )
+                                parkingFee= property.expenses.monthlyParkingFee.toDouble(),
+                                securityDeposit =
+                                    property.expenses.securityDeposit.toDouble()
+                            )
+                        }
+                        item {
+                            FacilitiesSection(
+                                facilities = property.facilities.map{
+                                    it.toString()
+                                }
+                            )
+                        }
+                        // description
+                        item {
+                            PropertyDescription(
+                                title = "Description",
+                                description = property.description
+                            )
 //                        }
 //                        // location
 //                        item {
@@ -167,17 +172,9 @@ fun PropertyDetailsScreen(
 //                                onMapClick = onMapClick
 //                            )
 //                        }
-                                    property.expenses.monthlyParkingFee.toDouble(),
-
-                                securityDeposit =
-                                    property.expenses.securityDeposit.toDouble()
-                            )
                         }
-
-//
-
+                    }
                 }
-            }
                 else -> {
                     Box(
                         modifier = Modifier
