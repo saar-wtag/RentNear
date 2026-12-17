@@ -48,20 +48,14 @@ import com.example.rentnear.ui.viewModels.LocationViewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.ViewAnnotationAnchor
-import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
-import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
-import com.mapbox.maps.extension.compose.annotation.generated.PolygonAnnotation
-import com.mapbox.maps.extension.compose.annotation.rememberIconImage
-import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
 
 
-private val MapTeal = Color(0xFF07665F)
 @Composable
 fun MapScreen(
     propertyViewModel: PropertyViewModel = hiltViewModel(),

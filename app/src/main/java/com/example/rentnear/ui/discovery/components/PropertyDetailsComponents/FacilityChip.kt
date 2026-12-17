@@ -35,12 +35,7 @@ val PrimaryText = Color(0xFF202824)
 fun FacilityChip(
     facility: String
 ){
-//    Surface(
-//        modifier = Modifier,
-//        shape = RoundedCornerShape(16.dp),
-//        shadowElevation = 4.dp,
-//        contentColor = contentColorFor(backgroundColor = MaterialTheme.colorScheme.surface)
-//    ) {
+
         Row(
 
             modifier = Modifier

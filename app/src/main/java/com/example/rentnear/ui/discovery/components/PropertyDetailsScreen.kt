@@ -31,7 +31,9 @@ import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.Pr
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
 import androidx.compose.foundation.layout.*
+import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.FacilitiesSection
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyLocationSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.RentalExpenseSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.SavePropertyBottomBar
 
@@ -47,7 +49,7 @@ fun PropertyDetailsScreen(
     propertyId: String,
     onBackClick: () -> Unit,
     onProfileClick: () -> Unit,
-    onMapClick: (Double, Double) -> Unit = { _, _ -> },
+    onMapClick: (Double, Double, PropertyEntity) -> Unit = { _, _, _-> },
     onSaveClick:(id: String)->Unit,
     isFavorite: Boolean = false,
     propertyDetailsViewModel: PropertyDetailsViewModel = hiltViewModel(),
@@ -172,6 +174,17 @@ fun PropertyDetailsScreen(
 //                                onMapClick = onMapClick
 //                            )
 //                        }
+                        }
+
+                        // Location
+                        item {
+                            PropertyLocationSection(
+                                address = property.address,
+                                latitude = property.latitude,
+                                longitude = property.longitude,
+                                onMapClick = onMapClick,
+                                property = property
+                            )
                         }
                     }
                 }
