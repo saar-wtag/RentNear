@@ -45,12 +45,20 @@ fun RentNearNavHost() {
                 onBackClick = { navController.popBackStack() },
             )
         }
-
         composable<DetailsRoute>{ entry ->
             val route: DetailsRoute = entry.toRoute()
-            PropertyDetailsScreen(propertyId = route.propertyId,
+            PropertyDetailsScreen(
+                propertyId = route.propertyId,
                 onBackClick = { navController.popBackStack() },
-                onProfileClick = { navController.navigate(ProfileRoute)} )
+                onProfileClick = { navController.navigate(ProfileRoute) },
+                onMapClick = { d, d1 ->
+                    TODO()
+                },
+                onSaveClick = {
+                    TODO()
+                },
+            )
+
         }
     }
 }

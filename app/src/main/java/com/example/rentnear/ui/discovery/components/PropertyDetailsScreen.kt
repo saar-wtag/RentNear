@@ -1,11 +1,16 @@
 package com.example.rentnear.ui.discovery.components
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -14,17 +19,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.room.util.TableInfo
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDescription
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDetailsTopBar
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyFeatureSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyMediaSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
-
-
+import androidx.compose.foundation.layout.*
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.RentalExpenseSection
+import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.SavePropertyBottomBar
 
 
 val PrimaryTeal = Color(0xFF00695C)
@@ -38,10 +46,15 @@ fun PropertyDetailsScreen(
     propertyId: String,
     onBackClick: () -> Unit,
     onProfileClick: () -> Unit,
-    propertyDetailsViewModel: PropertyDetailsViewModel = hiltViewModel()
+    onMapClick: (Double, Double) -> Unit = { _, _ -> },
+    onSaveClick:(id: String)->Unit,
+    isFavorite: Boolean = false,
+    propertyDetailsViewModel: PropertyDetailsViewModel = hiltViewModel(),
+
 ) {
     val propertyState by propertyDetailsViewModel.propertyDetailState.collectAsStateWithLifecycle()
     val property = propertyState.property
+    val context =  LocalContext.current
 
     Scaffold(
         containerColor = ScreenBackground,
@@ -54,7 +67,15 @@ fun PropertyDetailsScreen(
                  onProfileClick = onProfileClick
              )
          },
-         bottomBar = {}
+         bottomBar = {
+             property?.let{
+                 SavePropertyBottomBar(
+                     onSaveClick = {
+                         onSaveClick(it.id)
+                     }
+                 )
+             }
+         }
     ) { innerPadding ->
 
             when{
@@ -108,18 +129,79 @@ fun PropertyDetailsScreen(
                         item {
                             PropertyFeatureSection(property)
                         }
-                        // description
+
+                        // expenses
                         item {
-                            PropertyDescription(
-                                title = "Description",
-                                description = property.description
+                            RentalExpenseSection(
+                                monthlyRent =
+                                    property.monthlyRent.toDouble(),
+
+                                serviceCharge =
+                                    property.expenses.monthlyServiceCharge.toDouble(),
+
+                                utilities =
+                                    property.expenses.monthlyUtilitiesEstimate.toDouble(),
+
+                                parkingFee =                // facilities
+//                        item {
+//                            FacilitiesSection(
+//                                facilities = property.facilities.map{
+//                                    it.toString()
+//                                }
+//                            )
+//                        }
+//                        // description
+//                        item {
+//                            PropertyDescription(
+//                                title = "Description",
+//                                description = property.description
+//                            )
+//                        }
+//                        // location
+//                        item {
+//                            PropertyLocationSection(
+//                                address = property.address,
+//                                area = property.area,
+//                                latitude = property.latitude,
+//                                longitude = property.longitude,
+//                                onMapClick = onMapClick
+//                            )
+//                        }
+                                    property.expenses.monthlyParkingFee.toDouble(),
+
+                                securityDeposit =
+                                    property.expenses.securityDeposit.toDouble()
                             )
                         }
-                        // location
-                        item {  }
+
+//
 
                 }
             }
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center
+                    ){
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+
+                            Icon(
+                                imageVector = Icons.Outlined.SearchOff,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp),
+                                tint = SecondaryText
+                            )
+
+                            Text("Property not found")
+                        }
+                    }
+                }
             }
+
         }
     }

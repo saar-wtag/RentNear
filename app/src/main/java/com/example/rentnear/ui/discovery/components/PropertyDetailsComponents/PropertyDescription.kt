@@ -57,9 +57,7 @@ fun PropertyDescription(
                 fontWeight = FontWeight.Bold,
                 color = PrimaryText
             )
-
             Spacer(modifier = Modifier.height(8.dp))
-
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
