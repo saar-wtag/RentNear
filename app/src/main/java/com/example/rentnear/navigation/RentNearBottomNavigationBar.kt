@@ -30,7 +30,6 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.rentnear.activity.ProfileActivity
 import com.example.rentnear.navigation.NavigationItem
 import com.example.rentnear.navigation.PROFILE_TRANSITION_MS
 import com.example.rentnear.navigation.ProfileRoute
@@ -42,7 +41,7 @@ import com.example.rentnear.ui.TopBarScreen
 //@Preview(showBackground = true, showSystemUi = true)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun rentNearNavigationBar(
+fun RentNearNavigationBar(
     navController: NavController,
     activeTab: NavigationItem
 ){

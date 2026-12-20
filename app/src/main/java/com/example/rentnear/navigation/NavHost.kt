@@ -17,9 +17,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.rentnear.RentNearNavigationBar
 import com.example.rentnear.Screens.ProfileScreen
 import com.example.rentnear.data.auth.SessionManager
-import com.example.rentnear.rentNearNavigationBar
 
 
 val PROFILE_TRANSITION_MS = 260
@@ -38,7 +38,7 @@ fun RentNearNavHost(
         navItems.forEach { item ->
 
             composable(route = item.routes::class) {
-                rentNearNavigationBar(navController, item)
+                RentNearNavigationBar(navController, item)
             }
         }
         composable<ProfileRoute> (
