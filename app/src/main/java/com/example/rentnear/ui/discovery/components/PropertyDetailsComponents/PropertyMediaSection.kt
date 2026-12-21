@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,8 +31,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.rentnear.ui.discovery.components.LightTeal
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
 
 @Composable
 fun PropertyMediaSection(
@@ -48,7 +47,7 @@ fun PropertyMediaSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
 
@@ -147,7 +146,7 @@ fun PropertyMediaSection(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(LightTeal),
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -155,11 +154,11 @@ fun PropertyMediaSection(
                         imageVector = Icons.Outlined.Image,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
-                        tint = PrimaryTeal
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = "No images available",
-                        color = PrimaryTeal,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 12.sp
                     )
                 }

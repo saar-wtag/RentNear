@@ -21,8 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rentnear.ui.discovery.components.BorderColor
-import com.example.rentnear.ui.discovery.components.PrimaryText
 
 @Composable
 fun PropertyFeatureItem(
@@ -35,21 +33,18 @@ fun PropertyFeatureItem(
         modifier = modifier
             .heightIn(min = 65.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .border(
                 width = 1.dp,
-                color = BorderColor,
+                color = MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(
                 vertical = 10.dp,
                 horizontal = 3.dp
-            )
-        ,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
-
-
     ) {
 
         Icon(
@@ -65,7 +60,7 @@ fun PropertyFeatureItem(
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 2,
-            color = PrimaryText
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
     }

@@ -21,10 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val PrimaryTeal = Color(0xFF00695C)
-val BorderColor = Color(0xFFE7ECE9)
-val PrimaryText = Color(0xFF202824)
-
 @Composable
 fun FacilityChip(
     facility: String
@@ -36,7 +32,7 @@ fun FacilityChip(
                 .clip(RoundedCornerShape(6.dp))
                 .border(
                     width = 1.dp,
-                    color = BorderColor,
+                    color = MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(6.dp)
                 ).background(MaterialTheme.colorScheme.surface)
                 .padding(
@@ -52,14 +48,14 @@ fun FacilityChip(
             Icon(
                 imageVector = getFacilityIcon(facility),
                 contentDescription = null,
-                tint = PrimaryTeal,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)
             )
 
             Text(
                 text = getFacilityLabel(facility),
                 fontSize = 11.sp,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
 
     }

@@ -5,7 +5,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.example.rentnear.ui.discovery.components.PrimaryText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -19,9 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +41,7 @@ fun PropertyDetailsTopBar(
                 text = "Property Details",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         navigationIcon = {
@@ -89,21 +86,21 @@ fun PropertyDetailsTopBar(
                     modifier = Modifier
                         .size(30.dp)
                         .clip(CircleShape)
-                        .background(PrimaryTeal),
+                        .background(MaterialTheme.colorScheme.primary),
 
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Profile",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         )
     )
 }

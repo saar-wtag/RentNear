@@ -1,6 +1,5 @@
 package com.example.rentnear.ui.discovery.components.PropertyDetailsComponents
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,19 +25,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.rentnear.BuildConfig
 import com.example.rentnear.data.locals.property.PropertyEntity
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
-import com.example.rentnear.ui.discovery.components.PrimaryText
-import com.example.rentnear.ui.discovery.components.SecondaryText
-import com.example.rentnear.ui.discovery.components.SortType
-import com.example.rentnear.ui.discovery.utils.LocationRequester
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 import com.example.rentnear.utils.toRelativeTime
 import java.text.NumberFormat
@@ -66,7 +58,7 @@ fun PropertyOverViewSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(
@@ -81,10 +73,11 @@ fun PropertyOverViewSection(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 // availability + listing time
+                val isAvailable = property.availability == "AVAILABLE"
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(if(property.availability == "AVAILABLE") MaterialTheme.colorScheme.secondaryContainer else Color.Red)
+                        .background(if(isAvailable) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer)
                         .padding(
                             horizontal = 8.dp,
                             vertical = 4.dp
@@ -98,19 +91,19 @@ fun PropertyOverViewSection(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(if(property.availability == "AVAILABLE") MaterialTheme.colorScheme.secondary else Color.Red)
+                            .background(if(isAvailable) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
                     )
                     Text(
                         text = property.availability,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = if(isAvailable) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
                 Text(
                     text = "${property.createdAt.toRelativeTime()}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
@@ -118,7 +111,7 @@ fun PropertyOverViewSection(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 lineHeight = 26.sp,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             // location and distance
@@ -138,7 +131,8 @@ fun PropertyOverViewSection(
                     text= (if (property.address.isNotBlank()) property.address else property.area  ) + " • ${distanceInKm}",
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Row(  modifier =
@@ -154,12 +148,13 @@ fun PropertyOverViewSection(
                 Text(
                     text = "/mon",
                     style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
                 text = "Additional monthly expenses may apply",
                 fontSize = 11.sp,
-                color = SecondaryText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 

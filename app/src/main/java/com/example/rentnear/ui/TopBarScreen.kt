@@ -18,9 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,21 +37,21 @@ fun TopBarScreen(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(CircleShape)
-                    .background(PrimaryTeal),
+                    .background(MaterialTheme.colorScheme.primary),
 
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
                     contentDescription = "Profile",
-                    tint = MaterialTheme.colorScheme.background,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
     },
     title = {
-        Text(title)
+        Text(title, color = MaterialTheme.colorScheme.onBackground)
     },
     modifier = modifier,
 )

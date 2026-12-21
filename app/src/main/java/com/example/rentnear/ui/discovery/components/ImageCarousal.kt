@@ -1,9 +1,8 @@
-package com.example.rentnear.ui.discovery
+package com.example.rentnear.ui.discovery.components
 
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -113,12 +112,12 @@ fun ImageCarousel(images: List<String>) {
                         .align(Alignment.BottomEnd)
                         .padding(10.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f))
-                        .padding(horizontal = 10.dp, vertical = 6.dp).border(width = 2.dp, color = Color.Red)
+                        .background(Color.Black.copy(alpha = 0.6f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     androidx.compose.material3.Text(
                         text = "${pagerState.currentPage + 1}/${images.size}",
-                        color = androidx.compose.ui.graphics.Color.White,
+                        color = Color.White,
                         fontSize = 10.sp
                     )
                 }
@@ -131,7 +130,7 @@ fun ImageCarousel(images: List<String>) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp).border(width = 2.dp, color = Color.Red),
+                        .padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
                 repeat(images.size) { index ->

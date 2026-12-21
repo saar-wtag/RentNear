@@ -17,12 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
-import com.example.rentnear.ui.discovery.components.SecondaryText
 
 
 @Composable
@@ -37,7 +34,7 @@ fun VideoWalkthroughBar(
 
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             .clickable(enabled = hasVideo) {
                 videoUrl?.let(onVideoClick)
             }
@@ -52,9 +49,9 @@ fun VideoWalkthroughBar(
             imageVector = Icons.Filled.PlayCircle,
             contentDescription = "Play Video",
             tint = if (hasVideo) {
-                PrimaryTeal
+                MaterialTheme.colorScheme.primary
             } else {
-                Color.Gray
+                MaterialTheme.colorScheme.onSurfaceVariant
             },
             modifier = Modifier.size(32.dp)
         )
@@ -64,7 +61,8 @@ fun VideoWalkthroughBar(
             Text(
                 text = "Video Walkthrough",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = if (hasVideo) {
@@ -74,13 +72,13 @@ fun VideoWalkthroughBar(
                 },
 
                 fontSize = 10.sp,
-                color = SecondaryText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Icon(
             imageVector = Icons.Default.Fullscreen,
             contentDescription = "Fullscreen Video",
-            tint = SecondaryText,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
     }

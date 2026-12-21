@@ -6,6 +6,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -47,10 +48,12 @@ import com.example.rentnear.ui.map.components.PropertyPreviewCard
 import com.example.rentnear.ui.viewModels.LocationViewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 import com.mapbox.geojson.Point
+import com.mapbox.maps.Style
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
+import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
@@ -60,19 +63,21 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
 fun MapScreen(
     propertyViewModel: PropertyViewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
-    onViewDetails: ((String) -> Unit)? = null
+    onViewDetails: ((String) -> Unit)? = null,
+    isDarkTheme: Boolean = isSystemInDarkTheme()
 ) {
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
     val state by propertyViewModel.propertyState.collectAsStateWithLifecycle()
-
+    val mapStyleUri = if (isDarkTheme) Style.DARK else Style.MAPBOX_STREETS
     var showBottomSheet by remember { mutableStateOf(false) }
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
-    val tealPrimary = Color(0xFF0E5A56)
+    val tealPrimary = MaterialTheme.colorScheme.primary
 
     // floadting search control state
     var radiusKm by remember { mutableIntStateOf(3) }
     var query by remember { mutableStateOf("") }
     var appliedQuery by remember { mutableStateOf("") }
+
 //    var searchCenter by remember { mutableStateOf() }
 
     LocationRequester(
@@ -122,6 +127,11 @@ fun MapScreen(
             MapboxMap(
 
                 modifier = Modifier.fillMaxSize().padding(),
+                style ={
+                    MapStyle(
+                        style =mapStyleUri
+                    )
+                },
                 mapViewportState = rememberMapViewportState {
                     setCameraOptions {
                         zoom(11.0)
@@ -185,7 +195,7 @@ fun MapScreen(
                 selectedProperty?.let { property ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(18.dp),
                     ) {
                         PropertyPreviewCard(

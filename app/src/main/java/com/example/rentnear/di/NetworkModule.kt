@@ -10,7 +10,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
@@ -84,6 +83,10 @@ object NetworkModule {
         return retrofit.create(
             MapBoxApi::class.java
         )
+    }
+
+    fun provideSessionManager(){
+        return
     }
 
 }

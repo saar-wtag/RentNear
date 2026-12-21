@@ -1,6 +1,5 @@
 package com.example.rentnear.ui.discovery.components
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
@@ -21,12 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.room.util.TableInfo
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDescription
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyDetailsTopBar
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyFeatureSection
@@ -34,9 +31,6 @@ import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.Pr
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyOverViewSection
 import com.example.rentnear.ui.viewModels.PropertyDetailsViewModel
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.FacilitiesSection
 import com.example.rentnear.ui.discovery.components.PropertyDetailsComponents.PropertyLocationSection
@@ -46,12 +40,7 @@ import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 import android.content.Intent.ACTION_SEND
 
-val PrimaryTeal = Color(0xFF00695C)
-val LightTeal = Color(0xFFD9F7F1)
-val ScreenBackground = Color(0xFFF5F7F6)
-val BorderColor = Color(0xFFE7ECE9)
-val SecondaryText = Color(0xFF757575)
-val PrimaryText = Color(0xFF202824)
+
 @Composable
 fun PropertyDetailsScreen(
     propertyId: String,
@@ -71,7 +60,7 @@ fun PropertyDetailsScreen(
     var isFav = propertyId in favIds
     Log.d("PropetyDetails", "${favIds}")
     Scaffold(
-        containerColor = ScreenBackground,
+        containerColor = MaterialTheme.colorScheme.background,
          topBar = {
              PropertyDetailsTopBar(
                  isFavorite = isFav,
@@ -138,7 +127,7 @@ fun PropertyDetailsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(
-                            color = PrimaryTeal
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -163,7 +152,8 @@ fun PropertyDetailsScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
 
                         item {
@@ -241,7 +231,7 @@ fun PropertyDetailsScreen(
                                 imageVector = Icons.Outlined.SearchOff,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = SecondaryText
+                                tint =  MaterialTheme.colorScheme.onSurfaceVariant
                             )
 
                             Text("Property not found")

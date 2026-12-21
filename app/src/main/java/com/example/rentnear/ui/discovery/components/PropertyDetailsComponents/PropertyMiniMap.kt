@@ -2,6 +2,7 @@ package com.example.rentnear.ui.discovery.components.PropertyDetailsComponents
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,10 +22,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mapbox.geojson.Point
+import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
 import com.mapbox.maps.extension.compose.rememberMapState
+import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
@@ -33,6 +36,7 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
 fun PropertyMiniMap(
     latitude: Double,
     longitude: Double,
+    isDarkTheme:Boolean = isSystemInDarkTheme()
 ){
 
     val propertyPoint = remember(latitude, longitude) {
@@ -48,6 +52,7 @@ fun PropertyMiniMap(
             bearing(0.0)
         }
     }
+    val mapStyleUri = if (isDarkTheme) Style.DARK else Style.MAPBOX_STREETS
 
     val mapState = rememberMapState {
         gesturesState.gesturesSettings = GesturesSettings{
@@ -72,6 +77,11 @@ fun PropertyMiniMap(
             .height(170.dp)
             .clip(RoundedCornerShape(10.dp)),
         mapViewportState = mapViewportState,
+        style = {
+            MapStyle(
+                style = mapStyleUri
+            )
+        },
         mapState = mapState,
     ) {
 

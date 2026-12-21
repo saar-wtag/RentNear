@@ -23,8 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rentnear.ui.discovery.components.BorderColor
-import com.example.rentnear.ui.discovery.components.PrimaryTeal
 import com.example.rentnear.ui.discovery.utils.formatMoney
 
 @Composable
@@ -42,7 +40,7 @@ fun RentalExpenseSection(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(12.dp)
     ) {
 
@@ -123,20 +121,20 @@ fun RentalExpenseSection(
                 Text(
                     text = "Includes monthly running expenses",
                     fontSize = 10.sp,
-                    color = PrimaryTeal.copy(alpha = 0.75f)
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
                 )
             }
 
             Text(
                 text = formatMoney(totalMonthlyExpense),
                 fontSize = 22.sp,
-                color = PrimaryTeal,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
         }
 
         if (securityDeposit > 0) {
-            HorizontalDivider(color = BorderColor)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             ExpenseRow(
                 label = "Security Deposit (one-time)",
                 amount = securityDeposit

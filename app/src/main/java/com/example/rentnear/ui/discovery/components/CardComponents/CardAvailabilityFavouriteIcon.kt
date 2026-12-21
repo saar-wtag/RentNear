@@ -39,7 +39,7 @@ fun BoxScope.CardAvailabilityFavouriteIcon(
             text = property.availability,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 
@@ -55,7 +55,7 @@ fun BoxScope.CardAvailabilityFavouriteIcon(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.primary,
                     disabledContainerColor = Color.Transparent,
-                    disabledContentColor = Color.Gray,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
         ) {
             Icon(
