@@ -1,31 +1,32 @@
 package com.example.rentnear.ui.map
 
 import android.util.Log
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,18 +34,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.rentnear.R
 import com.example.rentnear.BuildConfig
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.ui.discovery.components.SortType
 import com.example.rentnear.ui.discovery.utils.LocationRequester
+import com.example.rentnear.ui.map.components.MapSearch
 import com.example.rentnear.ui.map.components.PriceMarkerPill
 import com.example.rentnear.ui.map.components.PropertyPreviewCard
+import com.example.rentnear.ui.map.components.RadiusSelector
+import com.example.rentnear.ui.map.components.SearchMode
+import com.example.rentnear.ui.map.components.createRadiusCircle
+import com.example.rentnear.ui.states.UserLocationState
 import com.example.rentnear.ui.viewModels.LocationViewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
 import com.mapbox.geojson.Point
@@ -53,6 +56,7 @@ import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.PolygonAnnotation
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
@@ -72,13 +76,61 @@ fun MapScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
     val tealPrimary = MaterialTheme.colorScheme.primary
+    val userLocation by propertyViewModel.userLocation.collectAsStateWithLifecycle()
 
-    // floadting search control state
-    var radiusKm by remember { mutableIntStateOf(3) }
-    var query by remember { mutableStateOf("") }
-    var appliedQuery by remember { mutableStateOf("") }
+    // map search filter state
+    var mapSearch by remember {
+        mutableStateOf(MapSearch())
+    }
+    val centerPoint = locationState?.let { state ->
+        val lon = state.longitude
+        val lat = state.latitude
+        if (lon != null && lat != null) {
+            Point.fromLngLat(lon, lat)
+        } else {
+            Point.fromLngLat(90.4125, 23.8103)
+        }
+    }
+    val mapViewportState = rememberMapViewportState {
+        setCameraOptions {
+            zoom(11.0)
+            center(centerPoint)
+            pitch(0.0)
+            bearing(0.0)
+        }
+    }
 
-//    var searchCenter by remember { mutableStateOf() }
+    fun searchAround(point: Point) {
+
+        mapSearch = mapSearch.copy(
+            searchMode = SearchMode.RADIUS,
+            searchCenter = point,
+            bounds = null
+        )
+
+        showBottomSheet = false
+    }
+
+    // filtered Properties
+    val filteredProperties = remember(mapSearch, state.properties) {
+        val center = mapSearch.searchCenter
+
+        if (mapSearch.searchMode == SearchMode.RADIUS && center != null) {
+            val searchLocation = UserLocationState(
+                latitude = center.latitude(),
+                longitude = center.longitude()
+            )
+            propertyViewModel.filterPropertiesByRadius(
+                properties = state.properties,
+                radius = mapSearch.radiusKm,
+                searchCenter = searchLocation,
+
+                )
+
+        } else {
+            state.properties
+        }
+    }
 
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
@@ -101,45 +153,24 @@ fun MapScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-
     ) {
-
-
         // header
-        val centerPoint = locationState?.let { state ->
-            val lon = state.longitude
-            val lat = state.latitude
-            if (lon != null && lat != null) {
-                Point.fromLngLat(lon, lat)
-            } else {
-                Point.fromLngLat(90.4125, 23.8103)
-            }
-        }
-
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 6.dp)
                 .clip(RoundedCornerShape(22.dp)),
         ) {
 
             MapboxMap(
-
                 modifier = Modifier.fillMaxSize().padding(),
-                style ={
+                style = {
                     MapStyle(
-                        style =mapStyleUri
+                        style = mapStyleUri
                     )
                 },
-                mapViewportState = rememberMapViewportState {
-                    setCameraOptions {
-                        zoom(11.0)
-                        center(centerPoint)
-                        pitch(0.0)
-                        bearing(0.0)
-                    }
-                },
+                mapViewportState = mapViewportState,
                 onMapClickListener = {
                     showBottomSheet = false
                     false
@@ -152,10 +183,75 @@ fun MapScreen(
                 },
                 attribution = {
                     Attribution(modifier = Modifier.padding(bottom = 40.dp))
+                },
+                onMapLongClickListener = { point ->
+                    searchAround(point)
+                    true
                 }
             ) {
+
+                /*
+                * Radius around the user location / specific selected location
+                * */
+                if (mapSearch.searchMode == SearchMode.RADIUS) {
+
+                    mapSearch.searchCenter?.let { center ->
+
+                        val polygon = remember(center, mapSearch.radiusKm) {
+
+                            createRadiusCircle(
+                                center = center,
+                                radiusKm = mapSearch.radiusKm
+                            )
+                        }
+
+                        polygon?.let { circle ->
+
+                            PolygonAnnotation(
+                                points = circle.coordinates()
+                            ) {
+                                fillColor = tealPrimary.copy(alpha = 0.15f)
+                                fillOutlineColor = tealPrimary
+                            }
+                        }
+                    }
+                }
+                // user lcoation
+                userLocation?.let { location ->
+                    ViewAnnotation(
+                        options = viewAnnotationOptions {
+                            geometry(Point.fromLngLat(location.longitude, location.latitude))
+                            allowOverlap(true)
+                            annotationAnchor {
+                                anchor(ViewAnnotationAnchor.CENTER)
+                            }
+                        }
+
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                                .border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.background,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+
+                            Icon(
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = "Property location",
+                                tint = Color.White,
+                                modifier = Modifier.size(23.dp)
+                            )
+                        }
+                    }
+                }
                 // Render property markers on the map
-                state.properties.forEach { property ->
+                filteredProperties.forEach { property ->
                     key(property.id) {
                         val options = remember(property.longitude, property.latitude) {
                             viewAnnotationOptions {
@@ -183,6 +279,32 @@ fun MapScreen(
                 }
             }
 
+            // radius search filter
+            RadiusSelector(
+                selectedRadius = mapSearch.radiusKm,
+                onRadiusChange = { radius ->
+                    val center = mapSearch.searchCenter
+                        ?: userLocation?.let { location ->
+                            Point.fromLngLat(
+                                location.longitude,
+                                location.latitude
+                            )
+                        }
+                    mapSearch = mapSearch.copy(
+                        searchMode = if (center != null)
+                            SearchMode.RADIUS
+                        else
+                            SearchMode.ALL,
+                        radiusKm = radius,
+                        searchCenter = center,
+                        bounds = null
+                    )
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(16.dp)
+            )
+
             // bottom sheet
             androidx.compose.animation.AnimatedVisibility(
                 visible = showBottomSheet && selectedProperty != null,
@@ -209,7 +331,7 @@ fun MapScreen(
                     }
                 }
             }
-
         }
     }
 }
+

@@ -174,7 +174,18 @@ class PropertyViewModel
         return results[0]
     }
 
-        // FAVOURITE IDS
+
+    fun filterPropertiesByRadius(
+        properties: List<PropertyEntity>,
+        radius: Int,
+        searchCenter: UserLocationState,
+    ):List<PropertyEntity>{
+        val rediusInMeters = radius * 1000f
+        return properties.filter { property ->
+            val distance = calculateDistance(searchCenter, property)
+            distance <= rediusInMeters
+        }
+    }
     val favouriteIds: StateFlow<List<String>> =
         sessionManager.currentSession
             .flatMapLatest { session ->
