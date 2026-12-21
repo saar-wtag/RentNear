@@ -55,13 +55,15 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.annotation.Marker
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PolygonAnnotation
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
-
+import CurrentLocationButton
 
 @Composable
 fun MapScreen(
@@ -77,7 +79,7 @@ fun MapScreen(
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
     val tealPrimary = MaterialTheme.colorScheme.primary
     val userLocation by propertyViewModel.userLocation.collectAsStateWithLifecycle()
-
+    var selectedLocation by remember { mutableStateOf<Point?>(null) }
     // map search filter state
     var mapSearch by remember {
         mutableStateOf(MapSearch())
@@ -101,7 +103,7 @@ fun MapScreen(
     }
 
     fun searchAround(point: Point) {
-
+        selectedLocation = point
         mapSearch = mapSearch.copy(
             searchMode = SearchMode.RADIUS,
             searchCenter = point,
@@ -190,23 +192,28 @@ fun MapScreen(
                 }
             ) {
 
+                // selected locaiton marker
+                selectedLocation?.let {
+                    point ->
+                    Marker(
+                        point = point,
+                        color = Color.Green,
+                    )
+                }
+
                 /*
                 * Radius around the user location / specific selected location
                 * */
                 if (mapSearch.searchMode == SearchMode.RADIUS) {
 
                     mapSearch.searchCenter?.let { center ->
-
                         val polygon = remember(center, mapSearch.radiusKm) {
-
                             createRadiusCircle(
                                 center = center,
                                 radiusKm = mapSearch.radiusKm
                             )
                         }
-
                         polygon?.let { circle ->
-
                             PolygonAnnotation(
                                 points = circle.coordinates()
                             ) {
@@ -304,6 +311,17 @@ fun MapScreen(
                     .align(Alignment.TopCenter)
                     .padding(16.dp)
             )
+
+            // current location button
+            if(userLocation != null){
+                CurrentLocationButton(
+                    userLocation = userLocation,
+                    mapViewportState = mapViewportState,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 12.dp, bottom = 24.dp)
+                )
+            }
 
             // bottom sheet
             androidx.compose.animation.AnimatedVisibility(

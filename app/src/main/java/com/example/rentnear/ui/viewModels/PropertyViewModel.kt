@@ -174,7 +174,6 @@ class PropertyViewModel
         return results[0]
     }
 
-
     fun filterPropertiesByRadius(
         properties: List<PropertyEntity>,
         radius: Int,
