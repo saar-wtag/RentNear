@@ -50,7 +50,7 @@ abstract class PropertyDao {
         val existingProperty = findOwnedProperty(property.id, ownerId) ?: return 0
 
         // copy the important files first
-        val updatedProperty = existingProperty.copy(
+        val updatedProperty = property.copy(
             ownerId = existingProperty.ownerId,
             createdAt = existingProperty.createdAt,
             updatedAt = currentUtcIsoString(),

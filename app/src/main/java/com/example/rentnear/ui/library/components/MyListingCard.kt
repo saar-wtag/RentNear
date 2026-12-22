@@ -52,7 +52,8 @@ fun MyListingCard(
                     .height(190.dp)
                     .background(
                         MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 ImageCarousel(property.imageUrls)
 

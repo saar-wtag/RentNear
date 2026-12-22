@@ -9,6 +9,7 @@ import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.data.locals.property.ExpensesEntity
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.PropertyRepository
+import com.example.rentnear.data.locals.property.currentUtcIsoString
 import com.example.rentnear.ui.addproperty.utils.savePropertyImages
 import com.example.rentnear.ui.states.AddPropertyState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -94,14 +95,15 @@ class AddPropertyViewModel
                             isLoadingEdit = false,
                             editReady = true,
                         )
-                } catch (e: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                }
+                catch (e: Exception) {
                     _state.update {
                         it.copy(
                             isLoadingEdit = false,
                             editReady = false,
-                            generalError =
-                                e.message
-                                    ?: "Unable to load property",
+                            generalError = e.message ?: "Unable to load property",
                         )
                     }
                 }
@@ -135,7 +137,7 @@ class AddPropertyViewModel
             }
         }
 
-        fun remoteImage(image: String) {
+        fun removeImage(image: String) {
             updateState { current ->
                 current.copy(
                     images = current.images.filter { it != image },
@@ -236,26 +238,30 @@ class AddPropertyViewModel
                             securityDeposit = current.securityDeposit.toIntOrNull() ?: 0,
                         )
 
-                    val property =
-                        PropertyEntity(
-                            id = propertyId,
-                            title = current.title.trim(),
-                            description = current.description.trim(),
-                            area = current.area.trim(),
-                            address = current.address.trim(),
-                            latitude = location.latitude(),
-                            longitude = location.longitude(),
-                            propertyType = current.propertyType,
-                            bedrooms = current.bedrooms,
-                            bathrooms = current.bathrooms,
-                            floorAreaSqFt = current.floorAreaSqFt.toInt(),
-                            monthlyRent = current.monthlyRent.toInt(),
-                            expenses = expenses,
-                            facilities = current.facilities,
-                            availability = "AVAILABLE",
-                            imageUrls = savedImages,
-                            videoUrl = null,
-                        )
+                    val property = PropertyEntity(
+                        id = propertyId,
+                        ownerId = originalProperty?.ownerId,
+                        title = current.title.trim(),
+                        description = current.description.trim(),
+                        area = current.area.trim(),
+                        address = current.address.trim(),
+                        latitude = location.latitude(),
+                        longitude = location.longitude(),
+                        propertyType = current.propertyType,
+                        bedrooms = current.bedrooms,
+                        bathrooms = current.bathrooms,
+                        floorAreaSqFt = floorVal,
+                        monthlyRent = rentVal,
+                        expenses = expenses,
+                        facilities = current.facilities,
+                        availability = originalProperty?.availability
+                            ?: "AVAILABLE",
+                        imageUrls = savedImages,
+                        videoUrl = originalProperty?.videoUrl,
+                        createdAt = originalProperty?.createdAt
+                            ?: currentUtcIsoString(),
+                        updatedAt = currentUtcIsoString(),
+                    )
                     if (isEditing) {
                         propertyRepository.updateMyProperty(
                             property = property,

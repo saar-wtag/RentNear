@@ -73,7 +73,6 @@ fun AddScreen(
                 } else {
                     "Property saved successfully"
                 }
-
             Toast
                 .makeText(
                     context,
@@ -86,6 +85,7 @@ fun AddScreen(
             onSaved()
         }
     }
+
     if (viewModel.isEditing && !state.editReady) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -109,27 +109,27 @@ fun AddScreen(
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-        ) {
-            Text(
-                text = "Local • New Listing",
-                color = MaterialTheme.colorScheme.secondary,
-                modifier =
-                    Modifier.padding(
+        if (!viewModel.isEditing) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Text(
+                    text = "Local • New Listing",
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(
                         horizontal = 12.dp,
                         vertical = 6.dp,
                     ),
-                style = MaterialTheme.typography.labelMedium,
-            )
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
-
         // Image Section
         PropertyImageSection(
             images = state.images,
@@ -148,7 +148,7 @@ fun AddScreen(
                 viewModel.addImages(images)
             },
             onRemoveImage = { image ->
-                viewModel.remoteImage(image)
+                viewModel.removeImage(image)
             },
         )
 
@@ -312,7 +312,6 @@ fun AddScreen(
                 )
             }
         }
-
         Spacer(
             modifier = Modifier.height(24.dp),
         )
