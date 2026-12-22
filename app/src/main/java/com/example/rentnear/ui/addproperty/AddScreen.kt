@@ -1,18 +1,18 @@
 package com.example.rentnear.ui.addproperty
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rentnear.ui.viewModels.AddPropertyViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 
 @Composable
-fun AddScreen() {
-    Scaffold(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-    ) {
-        Text(text = "Add Screen")
-    }
+fun AddScreen(
+    viewModel: AddPropertyViewModel = hiltViewModel()
+){
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+
 }
