@@ -1,0 +1,99 @@
+package com.example.rentnear.ui.library
+
+import android.util.Log
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rentnear.data.locals.library.LibraryTabs
+import com.example.rentnear.data.locals.library.SavedPropertiesScreen
+import com.example.rentnear.data.locals.property.PropertyEntity
+import com.example.rentnear.data.locals.property.propertyApi
+import com.example.rentnear.ui.library.components.MyListingPropertyScreen
+import com.example.rentnear.ui.viewModels.AuthviewModel
+import com.example.rentnear.ui.viewModels.PropertyViewModel
+
+
+@Composable
+fun LibraryScreen(
+    viewModel: PropertyViewModel = hiltViewModel(),
+    authViewModel: AuthviewModel = hiltViewModel(),
+    onViewDetails: (String) -> Unit = {}
+) {
+    val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
+    val myListings by viewModel.myListings.collectAsStateWithLifecycle()
+    val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var selectedTabIndex by rememberSaveable {mutableIntStateOf(0) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+    ) { innerPadding ->
+
+        LibraryTabs(
+            selectedTabIndex = selectedTabIndex,
+            savedCount = favouriteProperties.size,
+            onTabSelected = {
+                selectedTabIndex = it
+            }
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp),
+
+        ){
+            when (selectedTabIndex) {
+                0 -> {
+                    SavedPropertiesScreen(
+                        properties = favouriteProperties,
+                        onRemoveFavourite = { propertyId ->
+                            viewModel.toggleFavouriteProperty(
+                                propertyId,
+                                session?.email
+                            ) { isAdded ->
+
+                                if (!isAdded) {
+                                    Toast.makeText(
+                                        context,
+                                        "Removed from favourites",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        },
+                        onPropertyClick = {
+                            propertyId ->
+                            onViewDetails(propertyId)
+                        }
+                    )
+                }
+                1 -> {
+                    MyListingPropertyScreen(
+                        myListings = myListings,
+                    )
+
+                }
+            }
+        }
+
+
+        }
+}

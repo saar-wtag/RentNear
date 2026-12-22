@@ -1,0 +1,33 @@
+{
+  "listings": [
+    {
+      "id": "sample-101",
+      "title": "Dhanmondi 2-Bed Flat",
+      "description": "Two-bedroom apartment with a balcony, a separate kitchen, and an elevator in the building.",
+      "area": "Dhanmondi",
+      "address": "Near Dhanmondi Lake, Dhaka",
+      "latitude": 23.7461,
+      "longitude": 90.3742,
+      "propertyType": "APARTMENT",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "floorAreaSqFt": 1050,
+      "monthlyRent": 24000,
+      "expenses": {
+        "monthlyServiceCharge": 2500,
+        "monthlyUtilitiesEstimate": 1800,
+        "monthlyParkingFee": 0,
+        "securityDeposit": 48000
+      },
+      "facilities": ["ELEVATOR", "BALCONY", "SECURITY"],
+      "availability": "AVAILABLE",
+      "imageUrls": [
+        "https://example.com/rentnear/sample-101/cover.jpg",
+        "https://example.com/rentnear/sample-101/kitchen.jpg"
+      ],
+      "videoUrl": null,
+      "createdAt": "2026-11-18T08:00:00Z",
+      "updatedAt": "2026-11-19T09:30:00Z"
+    }
+  ]
+}
