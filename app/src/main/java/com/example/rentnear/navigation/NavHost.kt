@@ -15,6 +15,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import coil3.Uri
+import com.example.rentnear.ui.addproperty.AddScreen
+import com.example.rentnear.ui.library.components.EditPropertyScreen
 import com.example.rentnear.ui.profile.ProfileScreen
 
 val PROFILE_TRANSITION_MS = 260
@@ -61,6 +63,14 @@ fun RentNearNavHost() {
                 },
             )
 
+        }
+        composable<EditPropertyRoute> { entry ->
+            entry.toRoute<EditPropertyRoute>()
+            AddScreen(
+                onSaved = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

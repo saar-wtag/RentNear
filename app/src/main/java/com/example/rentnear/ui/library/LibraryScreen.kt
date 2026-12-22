@@ -27,7 +27,8 @@ import com.example.rentnear.ui.viewModels.PropertyViewModel
 fun LibraryScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
-    onViewDetails: (String) -> Unit = {}
+    onViewDetails: (String) -> Unit = {},
+    onEditClick: (String) -> Unit = {}
 ) {
     val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
     val myListings by viewModel.myListings.collectAsStateWithLifecycle()
@@ -84,6 +85,12 @@ fun LibraryScreen(
                         myListings = myListings,
                         onPropertyClick = { propertyId ->
                             onViewDetails(propertyId)
+                        },
+                        onEditClick = { propertyId ->
+                            onEditClick(propertyId)
+                        },
+                        onAvailabilityChange = { propertyId, status ->
+                            viewModel.updateListingAvailability(propertyId, status)
                         }
                     )
 

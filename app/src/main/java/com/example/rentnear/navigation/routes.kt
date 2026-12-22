@@ -22,3 +22,8 @@ data object ProfileRoute
 
 @Serializable
 data class DetailsRoute(val propertyId: String)
+
+@Serializable
+data class EditPropertyRoute(
+    val propertyId: String
+)

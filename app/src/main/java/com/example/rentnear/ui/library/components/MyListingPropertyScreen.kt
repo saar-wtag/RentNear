@@ -24,50 +24,59 @@ import com.example.rentnear.ui.discovery.propertyCard
 @Composable
 fun MyListingPropertyScreen(
     myListings: List<PropertyEntity>,
-    onPropertyClick: (String) -> Unit = {}
+    onPropertyClick: (String) -> Unit,
+    onEditClick: (String) -> Unit,
+    onAvailabilityChange: (String, String) -> Unit,
 ) {
     if (myListings.isEmpty()) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             Icon(
                 imageVector = Icons.Default.Home,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "No property listings yet",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
 
             Text(
                 text = "Add new listings to see them here",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 12.dp)
+            contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             items(
                 items = myListings,
-                key = { it.id }
+                key = { it.id },
             ) { property ->
-                propertyCard(
+                MyListingCard(
                     property = property,
-                    isFavourite = false,
-                    onFavourite = {},
                     onClick = {
                         onPropertyClick(property.id)
-                    }
+                    },
+                    onEditClick = {
+                        onEditClick(property.id)
+                    },
+                    onAvailabilityChange = { status ->
+                        onAvailabilityChange(
+                            property.id,
+                            status,
+                        )
+                    },
                 )
             }
         }

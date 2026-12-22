@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +16,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,69 +31,102 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.rentnear.ui.viewModels.AddPropertyViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.ui.addproperty.components.FacilitiesSelector
 import com.example.rentnear.ui.addproperty.components.PropertyImageSection
 import com.example.rentnear.ui.addproperty.components.PropertyLocationPicker
 import com.example.rentnear.ui.addproperty.utils.createImageUri
+import com.example.rentnear.ui.viewModels.AddPropertyViewModel
 
 @Composable
 fun AddScreen(
-    viewModel: AddPropertyViewModel = hiltViewModel()
+    viewModel: AddPropertyViewModel = hiltViewModel(),
+    onSaved: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
 
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture()
-    ) { success ->
-        val uri = cameraUri
-        if (success && uri != null) {
-            viewModel.addImages(listOf(uri))
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.TakePicture(),
+        ) { success ->
+            val uri = cameraUri
+            if (success && uri != null) {
+                viewModel.addImages(listOf(uri))
+            }
+            cameraUri = null
         }
-        cameraUri = null
-    }
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
-            Toast.makeText(
-                context,
-                "Property saved successfully",
-                Toast.LENGTH_SHORT
-            ).show()
+            val message =
+                if (viewModel.isEditing) {
+                    "Property updated successfully"
+                } else {
+                    "Property saved successfully"
+                }
+
+            Toast
+                .makeText(
+                    context,
+                    message,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
             viewModel.clearSaveSuccess()
+
+            onSaved()
         }
     }
+    if (viewModel.isEditing && !state.editReady) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (state.isLoadingEdit) {
+                CircularProgressIndicator()
+            } else {
+                Text(
+                    text =
+                        state.generalError
+                            ?: "Unable to load property",
+                )
+            }
+        }
 
+        return
+    }
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .imePadding()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
+            color = MaterialTheme.colorScheme.primaryContainer,
         ) {
             Text(
                 text = "Local • New Listing",
                 color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(
-                    horizontal = 12.dp,
-                    vertical = 6.dp
-                ),
-                style = MaterialTheme.typography.labelMedium
+                modifier =
+                    Modifier.padding(
+                        horizontal = 12.dp,
+                        vertical = 6.dp,
+                    ),
+                style = MaterialTheme.typography.labelMedium,
             )
         }
 
@@ -115,13 +149,13 @@ fun AddScreen(
             },
             onRemoveImage = { image ->
                 viewModel.remoteImage(image)
-            }
+            },
         )
 
         Text(
             text = "Property Details",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
         )
 
         // Title
@@ -135,7 +169,7 @@ fun AddScreen(
             supportingText = state.titleError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         // Description
@@ -150,7 +184,7 @@ fun AddScreen(
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
             supportingText = { Text("${state.description.length}/500") },
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         // Monthly Rent
@@ -166,7 +200,7 @@ fun AddScreen(
             supportingText = state.monthlyRentError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         // Floor Area
@@ -182,13 +216,13 @@ fun AddScreen(
             supportingText = state.floorAreaError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         Text(
             text = "Location",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
         )
 
         // Area
@@ -203,7 +237,7 @@ fun AddScreen(
             supportingText = state.areaError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         // Street Address
@@ -217,7 +251,7 @@ fun AddScreen(
             isError = state.addressError != null,
             supportingText = state.addressError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
         )
 
         // Property Location Picker
@@ -225,28 +259,28 @@ fun AddScreen(
             selectedLocation = state.selectedLocation,
             onLocationSelected = { point ->
                 viewModel.updateState { it.copy(selectedLocation = point) }
-            }
+            },
         )
 
         state.locationError?.let { error ->
             Text(
                 text = error,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
         }
 
         // Facilities Selector
         FacilitiesSelector(
             selectedFacilities = state.facilities,
-            onFacilityClick = viewModel::toggleFacility
+            onFacilityClick = viewModel::toggleFacility,
         )
 
         state.generalError?.let { message ->
             Text(
                 text = message,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
 
@@ -255,27 +289,32 @@ fun AddScreen(
                 viewModel.saveProperty()
             },
             enabled = !state.isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+            shape = RoundedCornerShape(16.dp),
         ) {
             if (state.isSaving) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
-                    strokeWidth = 2.dp
+                    strokeWidth = 2.dp,
                 )
             } else {
                 Text(
-                    text = "Save Listing",
-                    style = MaterialTheme.typography.titleMedium
+                    text =
+                        if (viewModel.isEditing) {
+                            "Save Changes"
+                        } else {
+                            "Save Listing"
+                        },
                 )
             }
         }
 
         Spacer(
-            modifier = Modifier.height(24.dp)
+            modifier = Modifier.height(24.dp),
         )
     }
 }

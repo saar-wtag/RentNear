@@ -27,5 +27,7 @@ data class AddPropertyState(
     val monthlyRentError: String? = null,
     val floorAreaError: String? = null,
     val locationError: String? = null,
-    val generalError: String? = null
+    val generalError: String? = null,
+    val isLoadingEdit: Boolean = false,
+    val editReady: Boolean = false,
 )
