@@ -1,5 +1,9 @@
 package com.example.rentnear.ui.addproperty
 
+import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +24,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -28,13 +36,39 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.ui.viewModels.AddPropertyViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.rentnear.ui.addproperty.components.PropertyImageSection
+import com.example.rentnear.ui.addproperty.utils.createImageUri
 
 @Composable
 fun AddScreen(
     viewModel: AddPropertyViewModel = hiltViewModel()
-){
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = cameraUri
+        if (success && uri != null) {
+            viewModel.addImages(listOf(uri))
+        }
+
+        cameraUri = null
+    }
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            Toast.makeText(
+                context,
+                "Property saved successfully",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            viewModel.clearSaveSuccess()
+        }
+    }
+
 
     Column(
         modifier = Modifier
@@ -52,7 +86,7 @@ fun AddScreen(
         ) {
             Text(
                 text = "Local • New Listing",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(
                     horizontal = 12.dp,
                     vertical = 6.dp
@@ -60,6 +94,41 @@ fun AddScreen(
                 style = MaterialTheme.typography.labelMedium
             )
         }
+
+
+        // imgage
+        PropertyImageSection(
+            images = state.images,
+            onCameraClick = {
+                try {
+                    // create the uri
+                    Log.d("CameraDebug", "Creating image URI")
+
+                    val uri = createImageUri(context)
+                    Log.d("CameraDebug", "URI created: $uri")
+
+                    cameraUri = uri.toString()
+                    Log.d("CameraDebug", "Launching camera")
+
+                    cameraLauncher.launch(uri)
+                    Log.d("CameraDebug", "Launch requested")
+
+
+                } catch (e: Exception) {
+                    Log.e("CameraDebug", "Camera operation failed", e)
+
+                    cameraUri = null
+                    Toast.makeText(context, "Unable to open camera", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onImagesSelected = { images ->
+                viewModel.addImages(images)
+            },
+            onRemoveImage = { image ->
+                viewModel.remoteImage(image)
+            }
+        )
+
         Text(
             text = "Property Details",
             style = MaterialTheme.typography.titleMedium,

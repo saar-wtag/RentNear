@@ -36,5 +36,27 @@ class AddPropertyViewModel @Inject constructor(
         }
     }
 
+    fun addImages(images: List<String>) {
+        updateState { current ->
+            current.copy(
+                images = (current.images + images).distinct()
+            )
+        }
+    }
+
+    fun remoteImage(image: String){
+        updateState { current ->
+            current.copy(
+                images = current.images.filter { it != image }
+            )
+        }
+    }
+
+    fun clearSaveSuccess() {
+        _state.update {
+            it.copy(isSaved = false)
+        }
+    }
+
 
 }
