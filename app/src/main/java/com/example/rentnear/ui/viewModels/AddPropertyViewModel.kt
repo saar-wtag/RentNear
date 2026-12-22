@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 
@@ -20,5 +21,20 @@ class AddPropertyViewModel @Inject constructor(
 ): ViewModel(){
     private val _state = MutableStateFlow(AddPropertyState())
     val state = _state.asStateFlow()
+    fun updateState(
+        change: (AddPropertyState) -> AddPropertyState
+    ) {
+        _state.update { current ->
+            if (current.isSaving) {
+                current
+            } else {
+                change(current).copy(
+                    errorMessage = null,
+                    isSaved = false
+                )
+            }
+        }
+    }
+
 
 }
