@@ -20,6 +20,12 @@ data class AddPropertyState(
     val selectedLocation: Point? = null,
     val facilities: List<String> = emptyList(),
     val isSaving: Boolean = false,
-    val errorMessage: String? = null,
     val isSaved: Boolean = false,
+    val titleError: String? = null,
+    val areaError: String? = null,
+    val addressError: String? = null,
+    val monthlyRentError: String? = null,
+    val floorAreaError: String? = null,
+    val locationError: String? = null,
+    val generalError: String? = null
 )

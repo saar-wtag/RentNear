@@ -27,6 +27,6 @@ abstract class PropertyDao {
     abstract suspend fun insertAll(properties: List<PropertyEntity>)
 
     // user specific query
-    @Query("SELECT * FROM properties where ownerId = :accountId ORDER BY createdAt DESC")
+    @Query("SELECT * FROM properties where ownerId = :accountId ORDER BY created_at DESC")
     abstract  fun observeMyListings(accountId: Int): Flow<List<PropertyEntity>>
 }

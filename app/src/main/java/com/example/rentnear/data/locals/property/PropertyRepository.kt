@@ -81,4 +81,15 @@ class PropertyRepository
         return dao.observeMyListings(user.id)
     }
 
+    suspend fun addProperty(
+        property: PropertyEntity,
+        accountEmail: String,
+    ) {
+        val user = accountDao.findByEmail(accountEmail)
+        if (user == null) {
+            return
+        }
+        dao.insertProperty(property.copy(ownerId = user.id))
+    }
+
     }

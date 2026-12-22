@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -32,11 +33,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.ui.viewModels.AddPropertyViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.rentnear.ui.addproperty.components.FacilitiesSelector
 import com.example.rentnear.ui.addproperty.components.PropertyImageSection
+import com.example.rentnear.ui.addproperty.components.PropertyLocationPicker
 import com.example.rentnear.ui.addproperty.utils.createImageUri
 
 @Composable
@@ -54,9 +58,9 @@ fun AddScreen(
         if (success && uri != null) {
             viewModel.addImages(listOf(uri))
         }
-
         cameraUri = null
     }
+
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
             Toast.makeText(
@@ -64,11 +68,9 @@ fun AddScreen(
                 "Property saved successfully",
                 Toast.LENGTH_SHORT
             ).show()
-
             viewModel.clearSaveSuccess()
         }
     }
-
 
     Column(
         modifier = Modifier
@@ -77,7 +79,6 @@ fun AddScreen(
             .verticalScroll(rememberScrollState())
             .imePadding()
             .padding(16.dp),
-
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Surface(
@@ -95,28 +96,16 @@ fun AddScreen(
             )
         }
 
-
-        // imgage
+        // Image Section
         PropertyImageSection(
             images = state.images,
             onCameraClick = {
                 try {
-                    // create the uri
-                    Log.d("CameraDebug", "Creating image URI")
-
                     val uri = createImageUri(context)
-                    Log.d("CameraDebug", "URI created: $uri")
-
                     cameraUri = uri.toString()
-                    Log.d("CameraDebug", "Launching camera")
-
                     cameraLauncher.launch(uri)
-                    Log.d("CameraDebug", "Launch requested")
-
-
                 } catch (e: Exception) {
-                    Log.e("CameraDebug", "Camera operation failed", e)
-
+                    Log.e("AddScreen", "Camera error", e)
                     cameraUri = null
                     Toast.makeText(context, "Unable to open camera", Toast.LENGTH_SHORT).show()
                 }
@@ -134,120 +123,136 @@ fun AddScreen(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+
+        // Title
         OutlinedTextField(
             value = state.title,
             onValueChange = { title ->
-                viewModel.updateState {
-                    it.copy(title = title)
-                }
+                viewModel.updateState { it.copy(title = title) }
             },
-            label = {
-                Text("Property Title *")
-            },
+            label = { Text("Property Title *") },
+            isError = state.titleError != null,
+            supportingText = state.titleError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
 
+        // Description
         OutlinedTextField(
             value = state.description,
             onValueChange = { description ->
                 if (description.length <= 500) {
-                    viewModel.updateState {
-                        it.copy(description = description)
-                    }
+                    viewModel.updateState { it.copy(description = description) }
                 }
             },
-            label = {
-                Text("Description")
-            },
+            label = { Text("Description") },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
-            supportingText = {
-                Text("${state.description.length}/500")
-            },
+            supportingText = { Text("${state.description.length}/500") },
             shape = RoundedCornerShape(14.dp)
         )
 
-        Text(
-            text = "Property Details",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+        // Monthly Rent
         OutlinedTextField(
-            value = state.title,
-            onValueChange = { title ->
-                viewModel.updateState {
-                    it.copy(title = title)
-                }
+            value = state.monthlyRent,
+            onValueChange = { rent ->
+                viewModel.updateState { it.copy(monthlyRent = rent) }
             },
-            label = {
-                Text("Property Title *")
-            },
+            label = { Text("Monthly Rent *") },
+            placeholder = { Text("25000") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = state.monthlyRentError != null,
+            supportingText = state.monthlyRentError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
+
+        // Floor Area
         OutlinedTextField(
-            value = state.description,
-            onValueChange = { description ->
-                if (description.length <= 500) {
-                    viewModel.updateState {
-                        it.copy(description = description)
-                    }
-                }
+            value = state.floorAreaSqFt,
+            onValueChange = { area ->
+                viewModel.updateState { it.copy(floorAreaSqFt = area) }
             },
-            label = {
-                Text("Description")
-            },
+            label = { Text("Floor Area (sq. ft.) *") },
+            placeholder = { Text("1200") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = state.floorAreaError != null,
+            supportingText = state.floorAreaError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
-            minLines = 4,
-            supportingText = {
-                Text("${state.description.length}/500")
-            },
+            singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
+
         Text(
             text = "Location",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+
+        // Area
         OutlinedTextField(
             value = state.area,
             onValueChange = { area ->
-                viewModel.updateState {
-                    it.copy(area = area)
-                }
+                viewModel.updateState { it.copy(area = area) }
             },
-            label = {
-                Text("Area *")
-            },
-            placeholder = {
-                Text("Dhanmondi")
-            },
+            label = { Text("Area *") },
+            placeholder = { Text("Dhanmondi") },
+            isError = state.areaError != null,
+            supportingText = state.areaError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
+
+        // Street Address
         OutlinedTextField(
             value = state.address,
             onValueChange = { address ->
-                viewModel.updateState {
-                    it.copy(address = address)
-                }
+                viewModel.updateState { it.copy(address = address) }
             },
-            label = {
-                Text("Street Address *")
-            },
-            placeholder = {
-                Text("House 42, Road 27, Dhanmondi")
-            },
+            label = { Text("Street Address *") },
+            placeholder = { Text("House 42, Road 27, Dhanmondi") },
+            isError = state.addressError != null,
+            supportingText = state.addressError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp)
         )
 
+        // Property Location Picker
+        PropertyLocationPicker(
+            selectedLocation = state.selectedLocation,
+            onLocationSelected = { point ->
+                viewModel.updateState { it.copy(selectedLocation = point) }
+            }
+        )
+
+        state.locationError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        // Facilities Selector
+        FacilitiesSelector(
+            selectedFacilities = state.facilities,
+            onFacilityClick = viewModel::toggleFacility
+        )
+
+        state.generalError?.let { message ->
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         Button(
             onClick = {
+                viewModel.saveProperty()
             },
             enabled = !state.isSaving,
             modifier = Modifier
@@ -272,8 +277,5 @@ fun AddScreen(
         Spacer(
             modifier = Modifier.height(24.dp)
         )
-
-
     }
-
 }
