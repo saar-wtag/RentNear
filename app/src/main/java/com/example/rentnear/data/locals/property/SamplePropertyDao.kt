@@ -1,5 +1,6 @@
 package com.example.rentnear.data.locals.property
 
+import android.R
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -61,4 +62,10 @@ abstract class PropertyDao {
         return updatePropertyEntity(updatedProperty)
 
     }
+
+    @Query("DELETE From properties where id = :propertyId AND ownerId= :ownerId")
+    abstract suspend fun deletePropertyListing(
+        propertyId: String,
+        ownerId: Int
+    ): Int
 }

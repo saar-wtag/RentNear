@@ -27,6 +27,8 @@ fun MyListingPropertyScreen(
     onPropertyClick: (String) -> Unit,
     onEditClick: (String) -> Unit,
     onAvailabilityChange: (String, String) -> Unit,
+    onDeleteClick: (String) -> Unit,
+    deletingPropertyId: String?,
 ) {
     if (myListings.isEmpty()) {
         Column(
@@ -77,6 +79,11 @@ fun MyListingPropertyScreen(
                             status,
                         )
                     },
+                    onDeleteClick = {
+                        onDeleteClick(property.id)
+                    },
+                    isDeleting = deletingPropertyId == property.id,
+                    deletionEnabled = deletingPropertyId == null,
                 )
             }
         }

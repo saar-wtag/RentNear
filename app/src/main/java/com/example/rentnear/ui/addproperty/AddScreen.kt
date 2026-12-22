@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -53,7 +55,9 @@ fun AddScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
     val cameraLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.TakePicture(),
@@ -67,6 +71,8 @@ fun AddScreen(
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
             val message =
                 if (viewModel.isEditing) {
                     "Property updated successfully"
@@ -110,7 +116,7 @@ fun AddScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

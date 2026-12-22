@@ -2,6 +2,7 @@ package com.example.rentnear.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -71,7 +72,10 @@ fun rentNearNavigationBar(
         },
     ) { contentPadding ->
         Box(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).background(color = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxSize().padding(contentPadding)
+                .background(color = MaterialTheme.colorScheme.surface)
+                .consumeWindowInsets(contentPadding)
+            ,
         ) {
             when (activeTab.routes) {
                 NavBarRoutes.Library -> {

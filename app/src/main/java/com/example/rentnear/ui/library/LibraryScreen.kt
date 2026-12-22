@@ -1,12 +1,14 @@
 package com.example.rentnear.ui.library
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,69 +37,93 @@ fun LibraryScreen(
     val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var selectedTabIndex by rememberSaveable {mutableIntStateOf(0) }
+    val deletingPropertyId by viewModel.deletingPropertyId
+        .collectAsStateWithLifecycle()
 
+    val listingError by viewModel.listingError
+        .collectAsStateWithLifecycle()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
     ) { innerPadding ->
+        LaunchedEffect(listingError) {
+            listingError?.let { message ->
+                Toast.makeText(
+                    context,
+                    message,
+                    Toast.LENGTH_SHORT,
+                ).show()
 
-        LibraryTabs(
-            selectedTabIndex = selectedTabIndex,
-            savedCount = favouriteProperties.size,
-            myListingsCount = myListings.size,
-            draftCount = 0,
-            onTabSelected = {
-                selectedTabIndex = it
-            }
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp),
-
-        ){
-            when (selectedTabIndex) {
-                0 -> {
-                    SavedPropertiesScreen(
-                        properties = favouriteProperties,
-                        onRemoveFavourite = { propertyId ->
-                            viewModel.toggleFavouriteProperty(
-                                propertyId,
-                                session?.email
-                            ) { isAdded ->
-
-                                if (!isAdded) {
-                                    Toast.makeText(
-                                        context,
-                                        "Removed from favourites",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        },
-                        onPropertyClick = {
-                            propertyId ->
-                            onViewDetails(propertyId)
-                        }
-                    )
-                }
-                1 -> {
-                    MyListingPropertyScreen(
-                        myListings = myListings,
-                        onPropertyClick = { propertyId ->
-                            onViewDetails(propertyId)
-                        },
-                        onEditClick = { propertyId ->
-                            onEditClick(propertyId)
-                        },
-                        onAvailabilityChange = { propertyId, status ->
-                            viewModel.updateListingAvailability(propertyId, status)
-                        }
-                    )
-
-                }
+                viewModel.clearListingError()
             }
         }
+        Column(
+            modifier = Modifier.fillMaxSize(),
 
+            ) {
+            LibraryTabs(
+                selectedTabIndex = selectedTabIndex,
+                savedCount = favouriteProperties.size,
+                myListingsCount = myListings.size,
+                draftCount = 0,
+                onTabSelected = {
+                    selectedTabIndex = it
+                }
+            )
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+
+                ) {
+                when (selectedTabIndex) {
+                    0 -> {
+                        SavedPropertiesScreen(
+                            properties = favouriteProperties,
+                            onRemoveFavourite = { propertyId ->
+                                viewModel.toggleFavouriteProperty(
+                                    propertyId,
+                                    session?.email
+                                ) { isAdded ->
+
+                                    if (!isAdded) {
+                                        Toast.makeText(
+                                            context,
+                                            "Removed from favourites",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            },
+                            onPropertyClick = { propertyId ->
+                                onViewDetails(propertyId)
+                            }
+                        )
+                    }
+
+                    1 -> {
+                        MyListingPropertyScreen(
+                            myListings = myListings,
+                            onPropertyClick = { propertyId ->
+                                onViewDetails(propertyId)
+                            },
+                            onEditClick = { propertyId ->
+                                onEditClick(propertyId)
+                            },
+                            onAvailabilityChange = { propertyId, status ->
+                                viewModel.updateListingAvailability(propertyId, status)
+                            },
+                            onDeleteClick = { propertyId ->
+                                viewModel.deleteListing(propertyId)
+                            },
+                            deletingPropertyId = deletingPropertyId,
+                        )
+
+                    }
+                }
+            }
+
+        }
         }
 }

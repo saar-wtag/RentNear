@@ -22,6 +22,9 @@ fun MyListingCard(
     property: PropertyEntity,
     onEditClick: () -> Unit,
     onAvailabilityChange: (String) -> Unit,
+    onDeleteClick: () -> Unit,
+    isDeleting: Boolean,
+    deletionEnabled: Boolean,
     onClick: () -> Unit
 ) {
     val isRented = property.availability.equals(
@@ -118,7 +121,6 @@ fun MyListingCard(
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium
                     )
-
                     Text(
                         text = "${property.bedrooms} bd • " +
                                 "${property.bathrooms} ba • " +
@@ -127,6 +129,16 @@ fun MyListingCard(
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
+                ListingMenu(
+                    propertyTitle = property.title,
+                    onEditClick = onEditClick,
+                    onDeleteClick = onDeleteClick,
+                    isDeleting = isDeleting,
+                    deletionEnabled = deletionEnabled,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp),
+                )
             }
 
             // Property information

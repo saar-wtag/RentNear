@@ -54,6 +54,9 @@ class PropertyViewModel
         private val _listingError = MutableStateFlow<String?>(null)
         val listingError = _listingError.asStateFlow()
 
+        private val _deletingPropertyId = MutableStateFlow<String?>(null)
+        val deletingPropertyId =  _deletingPropertyId.asStateFlow()
+
         // observe all the properties
         // viewModel --> repo
         private val properties = propertyRepository.properties
@@ -346,6 +349,35 @@ class PropertyViewModel
             } catch (e: Exception) {
                 _listingError.value =
                     e.message ?: "Unable to update listing"
+            }
+        }
+    }
+
+    fun deleteListing(
+        propertyId: String
+    ){
+        if (_deletingPropertyId.value != null) return
+        val email = sessionManager.currentSession.value?.email
+        if (email.isNullOrBlank()) {
+            _listingError.value = "Please sign in"
+            return
+        }
+        _deletingPropertyId.value = propertyId
+        _listingError.value = null
+
+        viewModelScope.launch {
+            try {
+                propertyRepository.deletePropertyListing(
+                    propertyId = propertyId,
+                    accountEmail = email,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _listingError.value =
+                    e.message ?: "Unable to remove listing"
+            } finally {
+                _deletingPropertyId.value = null
             }
         }
     }

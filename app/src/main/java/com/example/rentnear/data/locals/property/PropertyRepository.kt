@@ -149,4 +149,23 @@ class PropertyRepository
         }
     }
 
+
+    suspend fun deletePropertyListing(
+        propertyId: String,
+        accountEmail: String,
+    ){
+        val user = accountDao.findByEmail(accountEmail)
+            ?: throw IllegalStateException("Account not found")
+
+        val deletedRows = dao.deletePropertyListing(
+            propertyId = propertyId,
+            ownerId = user.id,
+        )
+        if (deletedRows == 0) {
+            throw IllegalStateException(
+                "Unable to remove this listing"
+            )
+        }
+
+    }
  }
