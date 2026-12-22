@@ -8,6 +8,7 @@ fun createRadiusCircle(
     center: Point,
     radiusKm: Int
 ): Polygon? {
+    if (radiusKm <= 0) return null
 
     return TurfTransformation.circle(
         center,

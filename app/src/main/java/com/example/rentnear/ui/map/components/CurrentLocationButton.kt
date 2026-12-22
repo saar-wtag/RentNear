@@ -1,4 +1,8 @@
+package com.example.rentnear.ui.map.components
+
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.FloatingActionButton
@@ -16,43 +20,27 @@ import com.mapbox.maps.extension.compose.animation.viewport.MapViewportState
 
 @Composable
 fun CurrentLocationButton(
-    userLocation: UserLocationState?,
-    mapViewportState: MapViewportState,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ){
     Box(
-        modifier = Modifier
+        modifier = modifier
     ){
         FloatingActionButton(
-            onClick = {
-                userLocation?.let { location ->
-
-                    val point = Point.fromLngLat(
-                        location.longitude,
-                        location.latitude
-                    )
-
-                    mapViewportState.idle()
-
-                    mapViewportState.setCameraOptions {
-                        center(point)
-                        zoom(14.0)
-                        pitch(0.0)
-                        bearing(0.0)
-                    }
-                }
-            },
-
-            modifier = modifier ,
+            onClick = onClick,
+            modifier = Modifier.size(52.dp),
+            shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.primary,
             elevation = FloatingActionButtonDefaults.elevation(
-                defaultElevation = 4.dp
+                defaultElevation = 4.dp,
+                pressedElevation = 8.dp
             )
         ) {
             Icon(
                 imageVector = Icons.Default.MyLocation,
-                contentDescription = "Go to current location"
+                contentDescription = "Go to current location",
+                modifier = Modifier.size(24.dp)
             )
         }
     }
