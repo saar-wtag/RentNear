@@ -80,6 +80,16 @@ fun rentNearNavigationBar(
             when (activeTab.routes) {
                 NavBarRoutes.Library -> {
                     LibraryScreen(
+                        onCreateDraft = {
+                            navController.navigate(NavBarRoutes.Add) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        onContinueDraft = { navController.navigate(DraftRoute(it)) },
                         onViewDetails = { propertyId ->
                             navController.navigate(DetailsRoute(propertyId))
                         },

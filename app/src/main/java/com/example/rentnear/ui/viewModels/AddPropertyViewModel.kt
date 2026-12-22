@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rentnear.data.auth.SessionManager
+import com.example.rentnear.data.locals.library.drafts.DraftRepository
+import com.example.rentnear.data.locals.library.draft.DraftEntity
 import com.example.rentnear.data.locals.property.ExpensesEntity
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.PropertyRepository
@@ -27,27 +29,127 @@ class AddPropertyViewModel
     @Inject
     constructor(
         private val propertyRepository: PropertyRepository,
+        private val draftRepository: DraftRepository,
         private val sessionManager: SessionManager,
         @ApplicationContext private val context: Context,
         savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
-        private val editingPropertyId: String? =
-            savedStateHandle.get<String>("propertyId")
-        val isEditing: Boolean = editingPropertyId != null
-        private var originalProperty: PropertyEntity? = null
-        private val _state =
-            MutableStateFlow(
-                AddPropertyState(
-                    isLoadingEdit = isEditing,
-                ),
-            )
-        val state = _state.asStateFlow()
+    private val editingPropertyId: String? =
+        savedStateHandle.get<String>("propertyId")
 
-        init {
-            editingPropertyId?.let { propertyId ->
-                loadPropertyForEdit(propertyId)
+    private val editingDraftId: String? =
+        savedStateHandle.get<String>("draftId")
+
+    val isEditing: Boolean =
+        editingPropertyId != null
+
+    val isContinuingDraft: Boolean =
+        editingDraftId != null
+
+    val isLoadingExistingForm: Boolean =
+        isEditing || isContinuingDraft
+
+    private var originalProperty: PropertyEntity? = null
+
+    private var originalDraft: DraftEntity? = null
+
+    private val _state = MutableStateFlow(
+        AddPropertyState(
+            isLoadingEdit = isLoadingExistingForm,
+        )
+    )
+
+    val state = _state.asStateFlow()
+
+    init {
+        when {
+            editingPropertyId != null -> {
+                loadPropertyForEdit(editingPropertyId)
+            }
+
+            editingDraftId != null -> {
+                loadDraft(editingDraftId)
             }
         }
+    }
+
+    private fun loadDraft(
+        draftId: String,
+    ) {
+        viewModelScope.launch {
+
+            try {
+                val email = sessionManager.currentSession
+                    .value
+                    ?.email
+                    ?: error("Please sign in")
+
+                val draft = draftRepository.getDraft(
+                    draftId = draftId,
+                    email = email,
+                )
+
+                originalDraft = draft
+
+                val location = if (
+                    draft.latitude != null &&
+                    draft.longitude != null
+                ) {
+                    com.mapbox.geojson.Point.fromLngLat(
+                        draft.longitude,
+                        draft.latitude,
+                    )
+                } else {
+                    null
+                }
+
+                _state.value = AddPropertyState(
+                    title = draft.title,
+                    description = draft.description,
+                    area = draft.area,
+                    address = draft.address,
+
+                    propertyType = draft.propertyType,
+
+                    bedrooms = draft.bedrooms,
+                    bathrooms = draft.bathrooms,
+
+                    monthlyRent = draft.monthlyRent,
+                    floorAreaSqFt = draft.floorAreaSqFt,
+
+                    serviceCharge = draft.serviceCharge,
+                    utilities = draft.utilities,
+                    parkingFee = draft.parkingFee,
+                    securityDeposit = draft.securityDeposit,
+
+                    facilities = draft.facilities,
+                    images = draft.images,
+
+                    selectedLocation = location,
+
+                    isLoadingEdit = false,
+                    editReady = true,
+                )
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                _state.update {
+                    it.copy(
+                        isLoadingEdit = false,
+                        editReady = false,
+                        generalError =
+                            e.message ?: "Unable to load draft",
+                    )
+                }
+            }
+        }
+    }
+
+
 
         private fun loadPropertyForEdit(propertyId: String) {
             viewModelScope.launch {
@@ -110,25 +212,114 @@ class AddPropertyViewModel
             }
         }
 
-        fun updateState(change: (AddPropertyState) -> AddPropertyState) {
-            _state.update { current ->
-                if (current.isSaving) {
-                    current
-                } else {
-                    change(current).copy(
-                        titleError = null,
-                        areaError = null,
-                        addressError = null,
-                        monthlyRentError = null,
-                        floorAreaError = null,
-                        locationError = null,
-                        generalError = null,
-                        isSaved = false,
-                    )
-                }
-            }
+    fun clearDraftSuccess() {
+        _state.update { it.copy(isDraftSaved = false) }
+    }
+
+    fun saveDraft() {
+        val form = _state.value
+        if (isEditing || form.isSaving || form.isSavingDraft || form.isLoadingEdit) return
+        if (isContinuingDraft && !form.editReady) return
+        val email = sessionManager.currentSession.value?.email
+        if (email.isNullOrBlank()) {
+            _state.update { it.copy(generalError = "Please sign in to save a draft") }
+            return
+        }
+        if (!hasDraftContent(form)) {
+            _state.update { it.copy(generalError = "Add some details before saving a draft") }
+            return
         }
 
+        _state.update { it.copy(isSavingDraft = true, generalError = null) }
+        viewModelScope.launch {
+            try {
+                val base = originalDraft ?: DraftEntity(ownerId = 0) // Repository sets the signed-in owner.
+                val draft = base.copy(
+                    title = form.title,
+                    description = form.description,
+                    area = form.area,
+                    address = form.address,
+                    propertyType = form.propertyType,
+                    bedrooms = form.bedrooms,
+                    bathrooms = form.bathrooms,
+                    monthlyRent = form.monthlyRent,
+                    floorAreaSqFt = form.floorAreaSqFt,
+                    serviceCharge = form.serviceCharge,
+                    utilities = form.utilities,
+                    parkingFee = form.parkingFee,
+                    securityDeposit = form.securityDeposit,
+                    latitude = form.selectedLocation?.latitude(),
+                    longitude = form.selectedLocation?.longitude(),
+                    facilities = form.facilities,
+                    images = preparePropertyImages(
+                        "${base.id}/${UUID.randomUUID()}",
+                        form.images,
+                        base.images,
+                    ),
+                )
+                draftRepository.saveDraft(draft, email, isContinuingDraft)
+                if (isContinuingDraft) {
+                    originalDraft = draft
+                    _state.value = form.copy(images = draft.images, isDraftSaved = true, generalError = null)
+                } else {
+                    _state.value = AddPropertyState(isDraftSaved = true)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(isSavingDraft = false, generalError = "Unable to save draft. Please try again.") }
+            }
+        }
+    }
+
+    private fun hasDraftContent(
+        current: AddPropertyState,
+    ): Boolean {
+        return current.title.isNotBlank() ||
+                current.description.isNotBlank() ||
+                current.area.isNotBlank() ||
+                current.address.isNotBlank() ||
+                current.monthlyRent.isNotBlank() ||
+                current.floorAreaSqFt.isNotBlank() ||
+                current.images.isNotEmpty() ||
+                current.facilities.isNotEmpty() ||
+                current.selectedLocation != null ||
+                current.serviceCharge.isNotBlank() ||
+                current.utilities.isNotBlank() ||
+                current.parkingFee.isNotBlank() ||
+                current.securityDeposit.isNotBlank() ||
+                current.propertyType != "APARTMENT" ||
+                current.bedrooms != 1 ||
+                current.bathrooms != 1
+    }
+
+    fun updateState(
+        change: (AddPropertyState) -> AddPropertyState,
+    ) {
+        _state.update { current ->
+
+            if (
+                current.isSaving ||
+                current.isSavingDraft ||
+                current.isLoadingEdit
+            ) {
+                current
+            } else {
+                change(current).copy(
+                    titleError = null,
+                    areaError = null,
+                    addressError = null,
+                    monthlyRentError = null,
+                    floorAreaError = null,
+                    locationError = null,
+                    generalError = null,
+
+                    isSaved = false,
+                    isDraftSaved = false,
+                )
+            }
+        }
+    }
         fun addImages(images: List<String>) {
             updateState { current ->
                 current.copy(
@@ -169,8 +360,8 @@ class AddPropertyViewModel
         fun saveProperty() {
             val current = _state.value
 
-            if (current.isSaving || current.isLoadingEdit) return
-            if (isEditing && !current.editReady) return
+            if (current.isSaving || current.isSavingDraft || current.isLoadingEdit) return
+            if (isLoadingExistingForm && !current.editReady) return
 
             val accountEmail =
                 sessionManager.currentSession
@@ -271,10 +462,11 @@ class AddPropertyViewModel
                             it.copy(isSaved = true)
                         }
                     } else {
-                        propertyRepository.addProperty(
-                            property = property,
-                            accountEmail = accountEmail,
-                        )
+                        if (editingDraftId != null) {
+                            draftRepository.publishDraft(editingDraftId, property, accountEmail)
+                        } else {
+                            propertyRepository.addProperty(property, accountEmail)
+                        }
                         _state.value =
                             AddPropertyState(
                                 isSaved = true,
@@ -301,9 +493,8 @@ class AddPropertyViewModel
         private suspend fun preparePropertyImages(
             propertyId: String,
             images: List<String>,
+            existingImages: List<String> = originalProperty?.imageUrls.orEmpty(),
         ): List<String> {
-            val existingImages =
-                originalProperty?.imageUrls.orEmpty()
 
             val newImages =
                 images
@@ -337,4 +528,6 @@ class AddPropertyViewModel
                 imageMapping[image] ?: image
             }
         }
+
+
     }

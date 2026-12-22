@@ -23,6 +23,8 @@ import com.example.rentnear.data.locals.library.SavedPropertiesScreen
 import com.example.rentnear.ui.library.components.MyListingPropertyScreen
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
+import com.example.rentnear.ui.viewModels.DraftViewModel
+import com.example.rentnear.ui.library.components.DraftScreen
 
 
 @Composable
@@ -30,12 +32,24 @@ fun LibraryScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
     onViewDetails: (String) -> Unit = {},
-    onEditClick: (String) -> Unit = {}
+    onEditClick: (String) -> Unit = {},
+    onCreateDraft: () -> Unit = {},
+    onContinueDraft: (String) -> Unit = {},
+    draftViewModel: DraftViewModel = hiltViewModel(),
 ) {
     val favouriteProperties by viewModel.favouriteProperties.collectAsStateWithLifecycle()
     val myListings by viewModel.myListings.collectAsStateWithLifecycle()
     val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val drafts by draftViewModel.drafts.collectAsStateWithLifecycle()
+    val deletingDraftId by draftViewModel.deletingDraftId.collectAsStateWithLifecycle()
+    val draftError by draftViewModel.error.collectAsStateWithLifecycle()
+    LaunchedEffect(draftError) {
+        draftError?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            draftViewModel.clearError()
+        }
+    }
     var selectedTabIndex by rememberSaveable {mutableIntStateOf(0) }
     val deletingPropertyId by viewModel.deletingPropertyId
         .collectAsStateWithLifecycle()
@@ -64,7 +78,7 @@ fun LibraryScreen(
                 selectedTabIndex = selectedTabIndex,
                 savedCount = favouriteProperties.size,
                 myListingsCount = myListings.size,
-                draftCount = 0,
+                draftCount = drafts.size,
                 onTabSelected = {
                     selectedTabIndex = it
                 }
@@ -78,6 +92,14 @@ fun LibraryScreen(
 
                 ) {
                 when (selectedTabIndex) {
+                    2 -> DraftScreen(
+                        drafts = drafts,
+                        deletingDraftId = deletingDraftId,
+                        onCreateDraft = onCreateDraft,
+                        onContinueDraft = onContinueDraft,
+                        onDeleteDraft = draftViewModel::deleteDraft,
+                    )
+
                     0 -> {
                         SavedPropertiesScreen(
                             properties = favouriteProperties,

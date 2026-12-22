@@ -30,4 +30,6 @@ data class AddPropertyState(
     val generalError: String? = null,
     val isLoadingEdit: Boolean = false,
     val editReady: Boolean = false,
+    val isSavingDraft: Boolean = false,
+    val isDraftSaved: Boolean = false,
 )

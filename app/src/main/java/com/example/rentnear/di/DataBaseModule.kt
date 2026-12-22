@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.rentnear.data.locals.RentNearDataBase
 import com.example.rentnear.data.locals.account.AccountDao
+import com.example.rentnear.data.locals.library.draft.DraftDao
 import com.example.rentnear.data.locals.library.favourites.FavouriteDao
 import com.example.rentnear.data.locals.property.PropertyDao
 import dagger.Module
@@ -40,4 +41,11 @@ object DataBaseModule {
     @Provides
     @Singleton
     fun ProvdeFavouriteDao(database: RentNearDataBase): FavouriteDao = database.favouriteDao
+
+    @Provides
+    @Singleton
+    fun provideDraftDao( database: RentNearDataBase ): DraftDao{
+        return database.draftDao
+    }
+
 }

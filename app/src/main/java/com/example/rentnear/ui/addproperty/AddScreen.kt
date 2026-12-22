@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -69,6 +70,17 @@ fun AddScreen(
             cameraUri = null
         }
 
+    LaunchedEffect(state.isDraftSaved) {
+        if (state.isDraftSaved) {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+            Toast.makeText(context, "Draft saved", Toast.LENGTH_SHORT).show()
+            if (!viewModel.isContinuingDraft) scrollState.scrollTo(0)
+            viewModel.clearDraftSuccess()
+            onSaved()
+        }
+    }
+
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
             focusManager.clearFocus(force = true)
@@ -76,6 +88,8 @@ fun AddScreen(
             val message =
                 if (viewModel.isEditing) {
                     "Property updated successfully"
+                } else if (viewModel.isContinuingDraft) {
+                    "Draft published successfully"
                 } else {
                     "Property saved successfully"
                 }
@@ -92,7 +106,7 @@ fun AddScreen(
         }
     }
 
-    if (viewModel.isEditing && !state.editReady) {
+    if (viewModel.isLoadingExistingForm && !state.editReady) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -120,7 +134,7 @@ fun AddScreen(
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (!viewModel.isEditing) {
+        if (!viewModel.isLoadingExistingForm) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -290,11 +304,26 @@ fun AddScreen(
             )
         }
 
+        val canSave = !state.isSaving && !state.isSavingDraft
+        if (!viewModel.isEditing) {
+            OutlinedButton(
+                onClick = viewModel::saveDraft,
+                enabled = canSave,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                if (state.isSavingDraft) {
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Save as Draft")
+                }
+            }
+        }
         Button(
             onClick = {
                 viewModel.saveProperty()
             },
-            enabled = !state.isSaving,
+            enabled = canSave,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -312,6 +341,8 @@ fun AddScreen(
                     text =
                         if (viewModel.isEditing) {
                             "Save Changes"
+                        } else if (viewModel.isContinuingDraft) {
+                            "Publish Listing"
                         } else {
                             "Save Listing"
                         },

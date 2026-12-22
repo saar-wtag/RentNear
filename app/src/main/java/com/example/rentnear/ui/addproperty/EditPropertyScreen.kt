@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 fun EditPropertyScreen(
     onBackClick: () -> Unit,
     onSaved: () -> Unit,
+    title: String = "Edit Listing",
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -29,7 +30,7 @@ fun EditPropertyScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Edit Listing",
+                        text = title,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 },

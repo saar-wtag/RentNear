@@ -63,6 +63,13 @@ fun RentNearNavHost() {
             )
 
         }
+        composable<DraftRoute> {
+            EditPropertyScreen(
+                title = "Continue Editing",
+                onBackClick = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+            )
+        }
         composable<EditPropertyRoute> {
             EditPropertyScreen(
                 onBackClick = {
