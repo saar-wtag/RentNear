@@ -1,17 +1,11 @@
 package com.example.rentnear.ui.library
 
-import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,8 +18,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.data.locals.library.LibraryTabs
 import com.example.rentnear.data.locals.library.SavedPropertiesScreen
-import com.example.rentnear.data.locals.property.PropertyEntity
-import com.example.rentnear.data.locals.property.propertyApi
 import com.example.rentnear.ui.library.components.MyListingPropertyScreen
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
@@ -50,6 +42,8 @@ fun LibraryScreen(
         LibraryTabs(
             selectedTabIndex = selectedTabIndex,
             savedCount = favouriteProperties.size,
+            myListingsCount = myListings.size,
+            draftCount = 0,
             onTabSelected = {
                 selectedTabIndex = it
             }
@@ -88,6 +82,9 @@ fun LibraryScreen(
                 1 -> {
                     MyListingPropertyScreen(
                         myListings = myListings,
+                        onPropertyClick = { propertyId ->
+                            onViewDetails(propertyId)
+                        }
                     )
 
                 }
