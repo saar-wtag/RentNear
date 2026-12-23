@@ -96,6 +96,7 @@ dependencies {
     // mapbox
     implementation("com.mapbox.maps:android-ndk27:11.37.0")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.37.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
 
     implementation(platform(libs.androidx.compose.bom))
