@@ -55,7 +55,7 @@ fun DiscoverScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
-    onViewDetails: (String) -> Unit = {}
+    onViewDetails: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
@@ -76,15 +76,15 @@ fun DiscoverScreen(
             locationViewModel.getAddress(
                 latitude,
                 longitude,
-                accessToken = BuildConfig.MAPBOX_ACCESS_TOKEN
+                accessToken = BuildConfig.MAPBOX_ACCESS_TOKEN,
             )
         },
         onPermissionDenied = {
             // if denied, then show the default results
-            if(state.sortType == SortType.DISTANCE){
+            if (state.sortType == SortType.DISTANCE) {
                 viewModel.onSortType(SortType.DEFAULT)
             }
-        }
+        },
     )
 
     Log.d("properties", "${state.properties.size}")
@@ -95,11 +95,10 @@ fun DiscoverScreen(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-
         DisplayCurrentLocation(
             address = locationState.address,
             isLoading = locationState.isLoading,
-            error = locationState.error
+            error = locationState.error,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -136,17 +135,18 @@ fun DiscoverScreen(
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.background,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.background,
-                    disabledContainerColor = MaterialTheme.colorScheme.background,
-                    focusedIndicatorColor = MaterialTheme.colorScheme.background,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.background,
-                    disabledIndicatorColor = MaterialTheme.colorScheme.background,
-                    focusedTextColor = MaterialTheme.colorScheme.primary,
-                    unfocusedTextColor = MaterialTheme.colorScheme.primary,
-                    disabledTextColor = MaterialTheme.colorScheme.primary,
-                )
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.background,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                        disabledContainerColor = MaterialTheme.colorScheme.background,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.background,
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.background,
+                        disabledIndicatorColor = MaterialTheme.colorScheme.background,
+                        focusedTextColor = MaterialTheme.colorScheme.primary,
+                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
+                        disabledTextColor = MaterialTheme.colorScheme.primary,
+                    ),
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -163,18 +163,18 @@ fun DiscoverScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("${state.properties.size} homes nearby",
+            Text(
+                "${state.properties.size} homes nearby",
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
             )
             SortDropdown(
-
                 selectedSort = state.sortType,
                 isLocationAvailable = state.isLocationAvailable,
                 onSortSelected = { sortType ->
-                    Log.d("sortType", "${sortType}")
+                    Log.d("sortType", "$sortType")
                     viewModel.onSortType(sortType)
-                }
+                },
             )
         }
         // show loading indicator and properties
@@ -184,9 +184,11 @@ fun DiscoverScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+
             state.isLoading && !state.properties.isEmpty() -> {
                 CircularProgressIndicator()
             }
+
             state.error != null -> {
                 state?.error?.let { text ->
                     Text(
@@ -202,15 +204,20 @@ fun DiscoverScreen(
                     }
                 }
             }
+
             state.properties.isEmpty() && !state.isRefreshing && !state.isLoading -> {
                 Text(
                     text = "No properties found",
                     modifier = Modifier.fillMaxSize(),
                 )
-            } else -> {
+            }
+
+            else -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth()
-                        .weight(1f),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(
