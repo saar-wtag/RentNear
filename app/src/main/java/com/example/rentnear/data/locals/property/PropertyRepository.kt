@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.rentnear.data.locals.account.AccountDao
 import com.example.rentnear.data.locals.account.AccountEntity
 import com.example.rentnear.data.locals.library.favourites.FavouriteDao
+import com.example.rentnear.ui.library.components.ListingAvailability
 import com.example.rentnear.utils.toEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -81,4 +82,90 @@ class PropertyRepository
         return dao.observeMyListings(user.id)
     }
 
+    suspend fun addProperty(
+        property: PropertyEntity,
+        accountEmail: String,
+    ) {
+        val user = accountDao.findByEmail(accountEmail)
+        if (user == null) {
+            return
+        }
+        dao.insertProperty(property.copy(ownerId = user.id))
     }
+
+    suspend fun updatePropertyAvailability(
+        propertyId: String,
+        accountEmail: String,
+        availability: String
+    ) {
+        require(
+            availability == ListingAvailability.AVAILABLE ||
+                    availability == ListingAvailability.RENTED
+        ) {
+            "Invalid property availability"
+        }
+
+        val user = accountDao.findByEmail(accountEmail)
+            ?: throw IllegalStateException("Account not found")
+
+        val updatedRows = dao.updateAvailability(
+            propertyId = propertyId,
+            ownerId = user.id,
+            availability = availability,
+            updatedAt = currentUtcIsoString()
+        )
+
+        if (updatedRows == 0) {
+            throw IllegalStateException(
+                "Unable to update property availability"
+            )
+        }
+    }
+    suspend fun getMyProperty(propertyId: String,  accountEmail: String ): PropertyEntity {
+        // find the user
+        val user = accountDao.findByEmail(accountEmail)
+            ?: throw IllegalStateException("Account not found")
+        // find the property
+        return dao.findOwnedProperty(
+            propertyId = propertyId,
+            ownerId = user.id
+        ) ?: throw IllegalStateException(
+            "Property not found"
+        )
+    }
+
+
+    suspend fun updateMyProperty(property: PropertyEntity, accountEmail: String) {
+        val user = accountDao.findByEmail(accountEmail)
+            ?: throw IllegalStateException("Account not found")
+        val updatedRows = dao.updateOwnedProperty(
+            property = property,
+            ownerId = user.id
+        )
+        if (updatedRows == 0) {
+            throw IllegalStateException(
+                "Unable to update property"
+            )
+        }
+    }
+
+
+    suspend fun deletePropertyListing(
+        propertyId: String,
+        accountEmail: String,
+    ){
+        val user = accountDao.findByEmail(accountEmail)
+            ?: throw IllegalStateException("Account not found")
+
+        val deletedRows = dao.deletePropertyListing(
+            propertyId = propertyId,
+            ownerId = user.id,
+        )
+        if (deletedRows == 0) {
+            throw IllegalStateException(
+                "Unable to remove this listing"
+            )
+        }
+
+    }
+ }

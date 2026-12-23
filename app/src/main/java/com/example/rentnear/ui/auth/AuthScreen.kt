@@ -51,7 +51,7 @@ fun AuthScreen(
 ) {
     var name by remember { mutableStateOf("a") }
     var email by remember { mutableStateOf("a@gmail.com") }
-    var password by remember { mutableStateOf("12345678") }
+    var password by remember { mutableStateOf("123") }
     var isRemembered by rememberSaveable { mutableStateOf(true) }
 
     Box(

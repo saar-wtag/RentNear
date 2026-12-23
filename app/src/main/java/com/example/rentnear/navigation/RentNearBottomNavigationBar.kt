@@ -2,9 +2,9 @@ package com.example.rentnear.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -20,15 +20,17 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.rentnear.ui.TopBarScreen
+import com.example.rentnear.ui.addproperty.AddScreen
+import com.example.rentnear.ui.discovery.DiscoverScreen
+import com.example.rentnear.ui.library.LibraryScreen
+import com.example.rentnear.ui.map.MapScreen
 
 @Composable
 fun rentNearNavigationBar(
     navController: NavController,
     activeTab: NavigationItem,
 ) {
-    // keep track of the current Screemn
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    // find the curent destination
     val currentDestination = navBackStackEntry?.destination
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -47,7 +49,6 @@ fun rentNearNavigationBar(
                 navItems.forEachIndexed { index, destination ->
                     val selected = currentDestination?.hasRoute(destination.routes::class) == true
                     NavigationBarItem(
-
                         selected = selected,
                         onClick = {
                             navController.navigate(route = destination.routes) {
@@ -71,15 +72,55 @@ fun rentNearNavigationBar(
         },
     ) { contentPadding ->
         Box(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).background(color = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxSize().padding(contentPadding)
+                .background(color = MaterialTheme.colorScheme.surface)
+                .consumeWindowInsets(contentPadding)
+            ,
         ) {
-            activeTab.screen(
-                {
-                    propertyId ->
-                    navController.navigate(DetailsRoute(propertyId))
+            when (activeTab.routes) {
+                NavBarRoutes.Library -> {
+                    LibraryScreen(
+                        onCreateDraft = {
+                            navController.navigate(NavBarRoutes.Add) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        onContinueDraft = { navController.navigate(DraftRoute(it)) },
+                        onViewDetails = { propertyId ->
+                            navController.navigate(DetailsRoute(propertyId))
+                        },
+                        onEditClick = { propertyId ->
+                            navController.navigate(EditPropertyRoute(propertyId))
+                        }
+                    )
                 }
-            )
-
+                NavBarRoutes.Discover -> {
+                    DiscoverScreen(
+                        onViewDetails = { propertyId ->
+                            navController.navigate(DetailsRoute(propertyId))
+                        }
+                    )
+                }
+                NavBarRoutes.Map -> {
+                    MapScreen(
+                        onViewDetails = { propertyId ->
+                            navController.navigate(DetailsRoute(propertyId))
+                        }
+                    )
+                }
+                NavBarRoutes.Add -> {
+                    AddScreen()
+                }
+                else -> {
+                    activeTab.screen { propertyId ->
+                        navController.navigate(DetailsRoute(propertyId))
+                    }
+                }
+            }
         }
     }
 }

@@ -2,13 +2,20 @@ package com.example.rentnear.data.locals.property
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.rentnear.data.locals.account.AccountEntity
+import java.text.SimpleDateFormat
 import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
 @Entity(
     tableName = "properties",
     foreignKeys = [
@@ -43,6 +50,21 @@ data class PropertyEntity(
     val availability: String,
     val imageUrls: List<String>,
     val videoUrl: String?,
-    val createdAt: String,
-    val updatedAt: String,
+
+    @ColumnInfo(name = "created_at")
+    val createdAt: String = currentUtcIsoString(),
+
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: String = createdAt,
 )
+
+fun currentUtcIsoString(): String {
+    val formatter = SimpleDateFormat(
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        Locale.US
+    )
+
+    formatter.timeZone = TimeZone.getTimeZone("UTC")
+
+    return formatter.format(Date())
+}

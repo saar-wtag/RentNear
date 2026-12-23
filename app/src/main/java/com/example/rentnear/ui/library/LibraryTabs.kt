@@ -9,13 +9,15 @@ import androidx.compose.runtime.Composable
 fun LibraryTabs(
     selectedTabIndex: Int,
     savedCount: Int,
+    myListingsCount:Int,
+    draftCount:Int,
     onTabSelected: (Int) -> Unit
 ) {
 
     val tabs = listOf(
         "Saved ($savedCount)",
-        "My Listings (0)",
-        "Drafts (0)"
+        "My Listings (${myListingsCount})",
+        "Drafts (${draftCount})"
     )
 
     PrimaryTabRow(

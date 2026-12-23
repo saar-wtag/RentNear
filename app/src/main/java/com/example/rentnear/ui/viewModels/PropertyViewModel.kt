@@ -4,6 +4,7 @@ import android.location.Location
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.Transaction
 import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.PropertyRepository
@@ -12,6 +13,7 @@ import com.example.rentnear.ui.states.PropertyFilter
 import com.example.rentnear.ui.states.PropertyState
 import com.example.rentnear.ui.states.UserLocationState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +50,12 @@ class PropertyViewModel
 
         private val _userLocation = MutableStateFlow<UserLocationState?>(null)
         val userLocation= _userLocation.asStateFlow()
+
+        private val _listingError = MutableStateFlow<String?>(null)
+        val listingError = _listingError.asStateFlow()
+
+        private val _deletingPropertyId = MutableStateFlow<String?>(null)
+        val deletingPropertyId =  _deletingPropertyId.asStateFlow()
 
         // observe all the properties
         // viewModel --> repo
@@ -312,6 +320,65 @@ class PropertyViewModel
             }
         }
     }
-
-
+    fun clearListingError() {
+        _listingError.value = null
     }
+    fun updateListingAvailability(
+        propertyId: String,
+        availability: String
+    ) {
+        val email = sessionManager.currentSession.value?.email
+
+        if (email.isNullOrBlank()) {
+            _listingError.value = "Please sign in"
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                _listingError.value = null
+                propertyRepository.updatePropertyAvailability(
+                    propertyId = propertyId,
+                    accountEmail = email,
+                    availability = availability
+                )
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                _listingError.value =
+                    e.message ?: "Unable to update listing"
+            }
+        }
+    }
+
+    fun deleteListing(
+        propertyId: String
+    ){
+        if (_deletingPropertyId.value != null) return
+        val email = sessionManager.currentSession.value?.email
+        if (email.isNullOrBlank()) {
+            _listingError.value = "Please sign in"
+            return
+        }
+        _deletingPropertyId.value = propertyId
+        _listingError.value = null
+
+        viewModelScope.launch {
+            try {
+                propertyRepository.deletePropertyListing(
+                    propertyId = propertyId,
+                    accountEmail = email,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _listingError.value =
+                    e.message ?: "Unable to remove listing"
+            } finally {
+                _deletingPropertyId.value = null
+            }
+        }
+    }
+}

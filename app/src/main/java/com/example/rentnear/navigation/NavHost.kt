@@ -14,7 +14,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import coil3.Uri
+import com.example.rentnear.ui.addproperty.AddScreen
+import com.example.rentnear.ui.addproperty.EditPropertyScreen
 import com.example.rentnear.ui.profile.ProfileScreen
 
 val PROFILE_TRANSITION_MS = 260
@@ -58,6 +59,24 @@ fun RentNearNavHost() {
                     val uri = android.net.Uri.parse("geo:$d,$d1?q=$d,$d1(${android.net.Uri.encode(property.address)})")
                     context.startActivity(Intent(Intent.ACTION_VIEW, uri))
 
+                },
+            )
+
+        }
+        composable<DraftRoute> {
+            EditPropertyScreen(
+                title = "Continue Editing",
+                onBackClick = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+            )
+        }
+        composable<EditPropertyRoute> {
+            EditPropertyScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onSaved = {
+                    navController.popBackStack()
                 },
             )
 

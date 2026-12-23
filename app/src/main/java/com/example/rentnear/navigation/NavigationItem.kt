@@ -16,7 +16,7 @@ data class NavigationItem(
     val title: String,
     val icon: ImageVector,
     val routes: NavBarRoutes,
-    val screen: @Composable ( onViewDetails: (String) -> Unit) -> Unit,
+    val screen: @Composable (onViewDetails: (String) -> Unit) -> Unit,
 )
 
 val navItems =
@@ -37,7 +37,7 @@ val navItems =
             title = "Add",
             icon = Icons.Default.Add,
             routes = NavBarRoutes.Add,
-            screen = { AddScreen() },
+            screen = { _ -> AddScreen() },
         ),
         NavigationItem(
             title = "Library",
