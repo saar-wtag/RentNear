@@ -20,12 +20,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.data.locals.library.LibraryTabs
 import com.example.rentnear.data.locals.library.SavedPropertiesScreen
+import com.example.rentnear.ui.library.components.DraftScreen
 import com.example.rentnear.ui.library.components.MyListingPropertyScreen
 import com.example.rentnear.ui.viewModels.AuthviewModel
-import com.example.rentnear.ui.viewModels.PropertyViewModel
 import com.example.rentnear.ui.viewModels.DraftViewModel
-import com.example.rentnear.ui.library.components.DraftScreen
-
+import com.example.rentnear.ui.viewModels.PropertyViewModel
 
 @Composable
 fun LibraryScreen(
@@ -44,13 +43,17 @@ fun LibraryScreen(
     val drafts by draftViewModel.drafts.collectAsStateWithLifecycle()
     val deletingDraftId by draftViewModel.deletingDraftId.collectAsStateWithLifecycle()
     val draftError by draftViewModel.error.collectAsStateWithLifecycle()
+    val myListingFilter by viewModel.myListingsFilter.collectAsStateWithLifecycle()
+    val myListingSearchQuery by viewModel.myListingsSearchQuery.collectAsStateWithLifecycle()
+    val myListingSortType by viewModel.myListingsSortType.collectAsStateWithLifecycle()
+
     LaunchedEffect(draftError) {
         draftError?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             draftViewModel.clearError()
         }
     }
-    var selectedTabIndex by rememberSaveable {mutableIntStateOf(0) }
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val deletingPropertyId by viewModel.deletingPropertyId
         .collectAsStateWithLifecycle()
 
@@ -61,19 +64,19 @@ fun LibraryScreen(
     ) { innerPadding ->
         LaunchedEffect(listingError) {
             listingError?.let { message ->
-                Toast.makeText(
-                    context,
-                    message,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                Toast
+                    .makeText(
+                        context,
+                        message,
+                        Toast.LENGTH_SHORT,
+                    ).show()
 
                 viewModel.clearListingError()
             }
         }
         Column(
             modifier = Modifier.fillMaxSize(),
-
-            ) {
+        ) {
             LibraryTabs(
                 selectedTabIndex = selectedTabIndex,
                 savedCount = favouriteProperties.size,
@@ -81,24 +84,26 @@ fun LibraryScreen(
                 draftCount = drafts.size,
                 onTabSelected = {
                     selectedTabIndex = it
-                }
+                },
             )
 
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-
-                ) {
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 16.dp),
+            ) {
                 when (selectedTabIndex) {
-                    2 -> DraftScreen(
-                        drafts = drafts,
-                        deletingDraftId = deletingDraftId,
-                        onCreateDraft = onCreateDraft,
-                        onContinueDraft = onContinueDraft,
-                        onDeleteDraft = draftViewModel::deleteDraft,
-                    )
+                    2 -> {
+                        DraftScreen(
+                            drafts = drafts,
+                            deletingDraftId = deletingDraftId,
+                            onCreateDraft = onCreateDraft,
+                            onContinueDraft = onContinueDraft,
+                            onDeleteDraft = draftViewModel::deleteDraft,
+                        )
+                    }
 
                     0 -> {
                         SavedPropertiesScreen(
@@ -106,27 +111,30 @@ fun LibraryScreen(
                             onRemoveFavourite = { propertyId ->
                                 viewModel.toggleFavouriteProperty(
                                     propertyId,
-                                    session?.email
+                                    session?.email,
                                 ) { isAdded ->
 
                                     if (!isAdded) {
-                                        Toast.makeText(
-                                            context,
-                                            "Removed from favourites",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                        Toast
+                                            .makeText(
+                                                context,
+                                                "Removed from favourites",
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
                                     }
                                 }
                             },
                             onPropertyClick = { propertyId ->
                                 onViewDetails(propertyId)
-                            }
+                            },
                         )
                     }
 
                     1 -> {
                         MyListingPropertyScreen(
                             myListings = myListings,
+                            currentFilter = myListingFilter,
+                            onFilterChanged = viewModel::setMyListingsFilter,
                             onPropertyClick = { propertyId ->
                                 onViewDetails(propertyId)
                             },
@@ -140,12 +148,14 @@ fun LibraryScreen(
                                 viewModel.deleteListing(propertyId)
                             },
                             deletingPropertyId = deletingPropertyId,
+                            searchQuery = myListingSearchQuery,
+                            onSearchQueryChanged = viewModel::setMyListingsSearchQuery,
+                            currentSortType = myListingSortType,
+                            onSortChanged = viewModel::setMyListingsSortType,
                         )
-
                     }
                 }
             }
-
         }
-        }
+    }
 }

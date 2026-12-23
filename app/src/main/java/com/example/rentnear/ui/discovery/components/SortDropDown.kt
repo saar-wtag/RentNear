@@ -22,49 +22,44 @@ import androidx.compose.ui.Alignment
 fun SortDropdown(
     selectedSort: SortType,
     isLocationAvailable: Boolean,
-    onSortSelected: (SortType) -> Unit
+    onSortSelected: (SortType) -> Unit,
 ) {
-
     var expanded by remember {
         mutableStateOf(false)
     }
 
-    Box() {
-
+    Box {
         TextButton(
             onClick = {
                 expanded = true
-            }
+            },
         ) {
-
             Row(
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-
                 Text(
-                    text = if (selectedSort == SortType.DEFAULT)
-                        "Sort by"
-                    else
-                        selectedSort.label,
-
-                    color = MaterialTheme.colorScheme.primary
+                    text =
+                        if (selectedSort == SortType.DEFAULT) {
+                            "Sort by"
+                        } else {
+                            selectedSort.label
+                        },
+                    color = MaterialTheme.colorScheme.primary,
                 )
 
                 Icon(
                     imageVector = selectedSort.icon,
-                    contentDescription = "Sort options"
+                    contentDescription = "Sort options",
                 )
             }
         }
 
         DropdownMenu(
             expanded = expanded,
-
             onDismissRequest = {
                 expanded = false
-            }
+            },
         ) {
-
             SortType.entries.forEach { sortOption ->
 
                 DropdownMenuItem(
@@ -73,29 +68,25 @@ fun SortDropdown(
                     },
                     enabled =
                         sortOption != SortType.DISTANCE ||
-                                isLocationAvailable,
+                            isLocationAvailable,
                     onClick = {
                         onSortSelected(sortOption)
                         expanded = false
                     },
                     leadingIcon = {
                         Icon(
-
                             imageVector = sortOption.icon,
-                            contentDescription = sortOption.label
+                            contentDescription = sortOption.label,
                         )
                     },
-
                     trailingIcon = {
-
                         if (selectedSort == sortOption) {
-
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Selected"
+                                contentDescription = "Selected",
                             )
                         }
-                    }
+                    },
                 )
             }
         }
