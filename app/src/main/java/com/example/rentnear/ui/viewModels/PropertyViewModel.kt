@@ -57,11 +57,13 @@ class PropertyViewModel
         private val _deletingPropertyId = MutableStateFlow<String?>(null)
         val deletingPropertyId =  _deletingPropertyId.asStateFlow()
 
+        private val _myListingsFilter = MutableStateFlow("All")
+        val myListingsFilter = _myListingsFilter.asStateFlow()
+
         // observe all the properties
         // viewModel --> repo
         private val properties = propertyRepository.properties
-        val discoveryState: StateFlow<PropertyState> =
-            combine(
+        val discoveryState: StateFlow<PropertyState> = combine(
                 searchQuery,
                 properties,
                 filters,
@@ -225,9 +227,7 @@ class PropertyViewModel
                 initialValue = emptyList(),
             )
 
-
-
-    val myListings =   sessionManager.currentSession
+    private val rawMyListings = sessionManager.currentSession
         .flatMapLatest { session ->
             val email = session?.email
             if (!email.isNullOrEmpty()) {
@@ -235,11 +235,27 @@ class PropertyViewModel
             } else {
                 flowOf(emptyList())
             }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList(),
-        )
+        }
+    val myListings: StateFlow<List<PropertyEntity>> = combine(
+        rawMyListings,
+        _myListingsFilter
+    ) { listings, filter ->
+        when (filter.uppercase()) {
+            "AVAILABLE" -> listings.filter { it.availability.equals("AVAILABLE", ignoreCase = true) }
+            "RENTED" -> listings.filter { it.availability.equals("RENTED", ignoreCase = true) }
+            else -> listings
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList(),
+    )
+
+    fun setMyListingsFilter(filter: String) {
+        _myListingsFilter.value = filter
+    }
+
+
     init {
         refreshProperties()
     }

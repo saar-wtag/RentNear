@@ -44,6 +44,8 @@ fun LibraryScreen(
     val drafts by draftViewModel.drafts.collectAsStateWithLifecycle()
     val deletingDraftId by draftViewModel.deletingDraftId.collectAsStateWithLifecycle()
     val draftError by draftViewModel.error.collectAsStateWithLifecycle()
+    val myListingFilter by viewModel.myListingsFilter.collectAsStateWithLifecycle()
+
     LaunchedEffect(draftError) {
         draftError?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -127,6 +129,8 @@ fun LibraryScreen(
                     1 -> {
                         MyListingPropertyScreen(
                             myListings = myListings,
+                            currentFilter = myListingFilter,
+                            onFilterChanged = viewModel::setMyListingsFilter,
                             onPropertyClick = { propertyId ->
                                 onViewDetails(propertyId)
                             },
