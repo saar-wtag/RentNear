@@ -5,7 +5,6 @@ import com.example.rentnear.data.locals.AccountEntity
 import javax.inject.Inject
 import javax.inject.Singleton
 
-@Singleton
 class AuthRepository @Inject constructor(
     private val accountDao: AccountDao,
     private  val sessionManager: SessionManager
@@ -16,13 +15,14 @@ class AuthRepository @Inject constructor(
         email: String,
         password: String
     ): Boolean {
-        val accountExists = accountDao.findByEmail(email)
+        val normalizedEmail = email.lowercase().trim()
+        val accountExists = accountDao.findByEmail(normalizedEmail)
         if (accountExists != null) {
             return false
         }
         val accountData = AccountEntity(
             name = name,
-            email = email,
+            email = normalizedEmail,
             password = password
         )
         accountDao.insert(accountData)
@@ -33,12 +33,13 @@ class AuthRepository @Inject constructor(
         email: String,
         password: String
     ): Boolean {
-        val userExists = accountDao.findByEmail(email)
+        val normalizedEmail = email.lowercase().trim()
+        val userExists = accountDao.findByEmail(normalizedEmail)
         if (userExists == null) {
             return false
         }
 
-        sessionManager.saveSession(userExists?.email, userExists?.name)
+        sessionManager.saveSession(userExists.email, userExists.name)
         return userExists.password == password
     }
 

@@ -8,7 +8,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.data.auth.SessionManager
-import com.example.rentnear.navigation.RentNearNavHost
+import com.example.rentnear.navigation.NavHost
 import com.example.rentnear.ui.auth.AuthScreen
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.theme.RentNearTheme
@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
                      AuthScreen(authState, authViewModel)
                  }else
                  {
-                     RentNearNavHost()
+                     NavHost()
                  }
                 }
             }
