@@ -1,10 +1,14 @@
 package com.example.rentnear.ui.viewModels
 
+import android.content.Context
 import android.location.Location
 import android.util.Log
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Transaction
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.example.rentnear.data.auth.SessionManager
 import com.example.rentnear.data.locals.property.PropertyEntity
 import com.example.rentnear.data.locals.property.PropertyRepository
@@ -12,7 +16,9 @@ import com.example.rentnear.ui.discovery.components.SortType
 import com.example.rentnear.ui.states.PropertyFilter
 import com.example.rentnear.ui.states.PropertyState
 import com.example.rentnear.ui.states.UserLocationState
+import com.example.rentnear.workers.NetworkObserver
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +28,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,9 +39,21 @@ import kotlin.collections.filter
 class PropertyViewModel
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         private val propertyRepository: PropertyRepository,
         private val sessionManager: SessionManager,
+        networkObserver: NetworkObserver,
     ) : ViewModel() {
+
+
+        val isSyncing: StateFlow<Boolean> = WorkManager.getInstance(context)
+            .getWorkInfosForUniqueWorkFlow("property_immediate_sync")
+            .map{ infos -> infos.any { it.state == WorkInfo.State.RUNNING } }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = false
+            )
         private val _searchQuery = MutableStateFlow("")
         val searchQuery = _searchQuery.asStateFlow()
         private val _isRefreshing = MutableStateFlow(false)
@@ -316,25 +335,30 @@ class PropertyViewModel
         fun setMyListingsSearchQuery(query: String) {
             _myListingsSearchQuery.value = query
         }
-
         fun setMyListingsSortType(sortType: SortType) {
             _myListingsSortType.value = sortType
         }
-
         init {
             refreshProperties()
+            viewModelScope.launch {
+                var initial = true
+                networkObserver.isConnected.collect { connected ->
+                    if (initial) {
+                        initial = false
+                    } else if (connected) {
+                        refreshProperties()
+                    }
+                }
+            }
         }
-
         fun applyFilters(newFilters: PropertyFilter) {
             _filters.value = newFilters
         }
-
         fun onPropertyTypeChange(propertyType: String) {
             _filters.update {
                 it.copy(propertyType = propertyType)
             }
         }
-
         fun onSearchQueryChange(query: String) {
             _searchQuery.value = query
         }
@@ -345,13 +369,16 @@ class PropertyViewModel
                 return
             }
             _isRefreshing.value = true
+            _error.value = null
             viewModelScope.launch {
                 try {
                     propertyRepository.refreshAll()
                     _isRefreshing.value = false
+                    _error.value = null
                 } catch (e: Exception) {
                     _isRefreshing.value = false
-                    _error.value = "Unable to laod properties"
+                    _error.value = "Unable to load properties"
+                    Log.e("PropertyViewModel", "Failed to refresh properties", e)
                 }
             }
         }

@@ -12,11 +12,12 @@ import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import androidx.work.ExistingPeriodicWorkPolicy
 import com.example.rentnear.workers.SyncWorker
 import javax.inject.Inject
 
 @HiltAndroidApp
-class RentNearApp : Application(), Configuration.Provider {
+class RentNearApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -40,6 +41,9 @@ class RentNearApp : Application(), Configuration.Provider {
             .setConstraints(constraints)
             .build()
 
-        WorkManager.getInstance(this).enqueue(syncRequest)
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("property_periodic_sync",
+            ExistingPeriodicWorkPolicy.KEEP,
+            syncRequest)
     }
+
 }

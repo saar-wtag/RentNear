@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,8 @@ import com.example.rentnear.ui.discovery.utils.LocationRequester
 import com.example.rentnear.ui.viewModels.AuthviewModel
 import com.example.rentnear.ui.viewModels.LocationViewModel
 import com.example.rentnear.ui.viewModels.PropertyViewModel
+import com.example.rentnear.workers.NetworkObserver
+import com.example.rentnear.workers.triggerImmediateSync
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,14 +59,17 @@ fun DiscoverScreen(
     authViewModel: AuthviewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
     onViewDetails: (String) -> Unit = {},
+    networkObserver: NetworkObserver? = null,
 ) {
     val context = LocalContext.current
+    val actualNetworkObserver = networkObserver ?: remember { NetworkObserver(context) }
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
     val session by authViewModel.currentSesssion.collectAsStateWithLifecycle()
     val favourites by viewModel.favouriteIds.collectAsStateWithLifecycle()
     var showBottomSheet by remember { mutableStateOf(false) }
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
-
+    val isConnected by actualNetworkObserver.isConnected.collectAsStateWithLifecycle(initialValue = true)
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     // start tracking location
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
@@ -87,7 +93,16 @@ fun DiscoverScreen(
         },
     )
 
+    // event listener
+    LaunchedEffect(isConnected) {
+        if (isConnected) {
+            viewModel.refreshProperties()
+            triggerImmediateSync(context)
+        }
+    }
+
     Log.d("properties", "${state.properties.size}")
+
     Column(
         modifier =
             Modifier
@@ -179,28 +194,36 @@ fun DiscoverScreen(
         }
         // show loading indicator and properties
         when {
+            isSyncing -> {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            // show network loading
             state.isRefreshing && !state.isLoading -> {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            state.isLoading && !state.properties.isEmpty() -> {
+            state.isLoading && state.properties.isNotEmpty() -> {
                 CircularProgressIndicator()
             }
 
-            state.error != null -> {
-                state?.error?.let { text ->
-                    Text(
-                        text = text,
+            state.properties.isEmpty() && state.error != null -> {
+                state.error?.let { text ->
+                    Column(
                         modifier = Modifier.fillMaxSize(),
-                    )
-                    Button(
-                        onClick = {
-                            viewModel.refreshProperties()
-                        },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("Retry")
+                        Text(text = text)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                viewModel.refreshProperties()
+                            },
+                        ) {
+                            Text("Retry")
+                        }
                     }
                 }
             }
