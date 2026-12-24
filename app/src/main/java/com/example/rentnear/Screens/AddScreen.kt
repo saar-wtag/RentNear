@@ -13,6 +13,6 @@ fun AddScreen(){
     Scaffold(
         modifier = Modifier.fillMaxSize().padding(16.dp),
     ) {
-        Text(text = "Map Screen")
+        Text(text = "Add Screen")
     }
 }
