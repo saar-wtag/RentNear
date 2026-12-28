@@ -8,7 +8,9 @@ import com.example.rentnear.utils.toEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class PropertyRepository
     @Inject
     constructor(
@@ -19,9 +21,7 @@ class PropertyRepository
     ) {
         // Properties Entity
         val properties: Flow<List<PropertyEntity>> = dao.observeAll()
-
         fun singleProperty(id: String): Flow<PropertyEntity> = dao.SingleProperty(id)
-
         suspend fun refreshAll() {
             val res = api.fetchProperties()
 
@@ -34,7 +34,6 @@ class PropertyRepository
             dao.insertAll(convertedProperties)
         }
 
-        // Favourites Entity
 
         // fetch all the favourite propertiesIds
         suspend fun favourites(accountEmail: String): Flow<List<String>> {
@@ -73,4 +72,13 @@ class PropertyRepository
 
             return favouritedao.toggle(user.id, propertyId)
         }
+
+    suspend fun obverseMylings(accountEmail: String): Flow<List<PropertyEntity>> {
+        val user = accountDao.findByEmail(accountEmail)
+        if (user == null) {
+            return emptyFlow()
+        }
+        return dao.observeMyListings(user.id)
+    }
+
     }

@@ -1,7 +1,10 @@
 package com.example.rentnear.data.remote
 
 import javax.inject.Inject
+import javax.inject.Singleton
 
+
+@Singleton
 class LocationRepository @Inject constructor(
     private val api: MapBoxApi
 ) {

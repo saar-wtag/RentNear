@@ -49,10 +49,10 @@ fun AuthScreen(
     state: AuthState,
     viewmodel: AuthviewModel,
 ) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var isRemembered by rememberSaveable { mutableStateOf(false) }
+    var name by remember { mutableStateOf("a") }
+    var email by remember { mutableStateOf("a@gmail.com") }
+    var password by remember { mutableStateOf("12345678") }
+    var isRemembered by rememberSaveable { mutableStateOf(true) }
 
     Box(
         modifier =

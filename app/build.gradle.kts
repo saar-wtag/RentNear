@@ -65,6 +65,7 @@ dependencies {
 
     implementation(libs.androidx.compose.foundation.layout)
     val room_version = "2.8.5"
+    implementation("com.mapbox.mapboxsdk:mapbox-sdk-turf:7.3.0")
 
     implementation("androidx.room:room-runtime:$room_version")
     implementation("androidx.room:room-ktx:$room_version")
@@ -91,6 +92,12 @@ dependencies {
 
     // google play service
     implementation("com.google.android.gms:play-services-location:21.4.0")
+
+    // mapbox
+    implementation("com.mapbox.maps:android-ndk27:11.37.0")
+    implementation("com.mapbox.extension:maps-compose-ndk27:11.37.0")
+
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

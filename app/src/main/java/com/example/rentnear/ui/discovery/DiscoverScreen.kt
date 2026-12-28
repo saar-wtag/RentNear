@@ -55,6 +55,7 @@ fun DiscoverScreen(
     viewModel: PropertyViewModel = hiltViewModel(),
     authViewModel: AuthviewModel = hiltViewModel(),
     locationViewModel: LocationViewModel = hiltViewModel(),
+    onViewDetails: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val state by viewModel.propertyState.collectAsStateWithLifecycle()
@@ -63,7 +64,7 @@ fun DiscoverScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
 
-    // start tacking location
+    // start tracking location
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
             Log.d("location", "$latitude, $longitude")
@@ -85,7 +86,6 @@ fun DiscoverScreen(
             }
         }
     )
-
 
     Log.d("properties", "${state.properties.size}")
     Column(
@@ -167,9 +167,6 @@ fun DiscoverScreen(
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
             )
-//            Text("sort by",
-//                color = MaterialTheme.colorScheme.primary,
-//                style = MaterialTheme.typography.bodyMedium,)
             SortDropdown(
 
                 selectedSort = state.sortType,
@@ -236,7 +233,9 @@ fun DiscoverScreen(
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                 }
                             },
-                            onClick = {},
+                            onClick = {
+                                onViewDetails(property.id)
+                            },
                         )
                     }
                 }

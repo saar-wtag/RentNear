@@ -12,7 +12,6 @@ import com.example.rentnear.ui.states.PropertyFilter
 import com.example.rentnear.ui.states.PropertyState
 import com.example.rentnear.ui.states.UserLocationState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -175,12 +174,22 @@ class PropertyViewModel
         return results[0]
     }
 
-        // FAVOURITE IDS
+    fun filterPropertiesByRadius(
+        properties: List<PropertyEntity>,
+        radius: Int,
+        searchCenter: UserLocationState,
+    ):List<PropertyEntity>{
+        val rediusInMeters = radius * 1000f
+        return properties.filter { property ->
+            val distance = calculateDistance(searchCenter, property)
+            distance <= rediusInMeters
+        }
+    }
     val favouriteIds: StateFlow<List<String>> =
         sessionManager.currentSession
             .flatMapLatest { session ->
                 val email = session?.email
-
+                Log.d("FAV", "${email}")
                 if (!email.isNullOrEmpty()) {
                     propertyRepository.favourites(email)
                 } else {
@@ -208,6 +217,21 @@ class PropertyViewModel
                 initialValue = emptyList(),
             )
 
+
+
+    val myListings =   sessionManager.currentSession
+        .flatMapLatest { session ->
+            val email = session?.email
+            if (!email.isNullOrEmpty()) {
+                propertyRepository.obverseMylings(email)
+            } else {
+                flowOf(emptyList())
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList(),
+        )
     init {
         refreshProperties()
     }
@@ -243,16 +267,6 @@ class PropertyViewModel
         }
     }
 
-    // favourite properties
-    fun favouriteIds(accoundId: String) {
-        viewModelScope.launch {
-            try {
-                propertyRepository.favourites(accoundId)
-            } catch (e: Exception) {
-                _error.value = "Unable to load favourite properties"
-            }
-        }
-    }
 
     // toggle favourite property
     fun toggleFavouriteProperty(
@@ -298,5 +312,6 @@ class PropertyViewModel
             }
         }
     }
+
 
     }

@@ -16,7 +16,7 @@ data class NavigationItem(
     val title: String,
     val icon: ImageVector,
     val routes: NavBarRoutes,
-    val screen: @Composable () -> Unit,
+    val screen: @Composable ( onViewDetails: (String) -> Unit) -> Unit,
 )
 
 val navItems =
@@ -25,13 +25,13 @@ val navItems =
             title = "Discover",
             icon = Icons.Default.Home,
             routes = NavBarRoutes.Discover,
-            screen = { DiscoverScreen() },
+            screen = { onViewDetails -> DiscoverScreen(onViewDetails = onViewDetails) },
         ),
         NavigationItem(
             title = "Map",
             icon = Icons.Default.Map,
             routes = NavBarRoutes.Map,
-            screen = { MapScreen() },
+            screen = { onViewDetails -> MapScreen(onViewDetails = onViewDetails) },
         ),
         NavigationItem(
             title = "Add",
@@ -43,6 +43,6 @@ val navItems =
             title = "Library",
             icon = Icons.Default.LibraryBooks,
             routes = NavBarRoutes.Library,
-            screen = { LibraryScreen() },
+            screen = { onViewDetails -> LibraryScreen(onViewDetails = onViewDetails) },
         ),
     )

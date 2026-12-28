@@ -1,4 +1,4 @@
-package com.example.rentnear.ui.discovery
+package com.example.rentnear.ui.discovery.components
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -11,12 +11,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.rentnear.R
 import kotlinx.coroutines.delay
@@ -64,38 +67,61 @@ fun ImageCarousel(images: List<String>) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         // Images
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(),
-            pageSpacing = 8.dp,
-            modifier = Modifier.padding(),
-        ) { index ->
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                contentPadding = PaddingValues(),
+                pageSpacing = 8.dp,
+                modifier = Modifier.fillMaxSize(),
+            ) { index ->
 
-            AsyncImage(
-                model = images[index],
-                contentDescription = "Property photo ${index + 1}",
-                contentScale = ContentScale.Crop,
-                placeholder =
-                    ColorPainter(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                    ),
-                error =
-                    ColorPainter(
-                        MaterialTheme.colorScheme.errorContainer,
-                    ),
-                onError = { state ->
-                    Log.e(
-                        "CoilError",
-                        "Failed to load ${images[index]}",
-                        state.result.throwable,
+                AsyncImage(
+                    model = images[index],
+                    contentDescription = "Property photo ${index + 1}",
+                    contentScale = ContentScale.Crop,
+                    placeholder =
+                        ColorPainter(
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                    error =
+                        ColorPainter(
+                            MaterialTheme.colorScheme.errorContainer,
+                        ),
+                    onError = { state ->
+                        Log.e(
+                            "CoilError",
+                            "Failed to load ${images[index]}",
+                            state.result.throwable,
+                        )
+                    },
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                )
+            }
+
+            // Slider numbers badge
+            if (images.size > 1) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(10.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.Black.copy(alpha = 0.6f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    androidx.compose.material3.Text(
+                        text = "${pagerState.currentPage + 1}/${images.size}",
+                        color = Color.White,
+                        fontSize = 10.sp
                     )
-                },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
-            )
+                }
+            }
         }
 
         // Indicator dots
