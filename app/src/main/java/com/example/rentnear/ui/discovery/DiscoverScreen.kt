@@ -43,6 +43,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentnear.BuildConfig
 import com.example.rentnear.ui.discovery.components.DisplayCurrentLocation
+import com.example.rentnear.ui.discovery.components.LocationDeniedCard
 import com.example.rentnear.ui.discovery.components.SortDropdown
 import com.example.rentnear.ui.discovery.components.SortType
 import com.example.rentnear.ui.discovery.utils.LocationRequester
@@ -70,10 +71,14 @@ fun DiscoverScreen(
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
     val isConnected by actualNetworkObserver.isConnected.collectAsStateWithLifecycle(initialValue = true)
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    // location share deniar state
+    var isLocationDenied by remember { mutableStateOf(false) }
+
     // start tracking location
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
             Log.d("location", "$latitude, $longitude")
+            isLocationDenied = false
 
             // nearest Distanced houses
             viewModel.updateLocation(latitude, longitude)
@@ -86,6 +91,7 @@ fun DiscoverScreen(
             )
         },
         onPermissionDenied = {
+            isLocationDenied = true
             // if denied, then show the default results
             if (state.sortType == SortType.DISTANCE) {
                 viewModel.onSortType(SortType.DEFAULT)
@@ -111,11 +117,12 @@ fun DiscoverScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         DisplayCurrentLocation(
+
             address = locationState.address,
             isLoading = locationState.isLoading,
             error = locationState.error,
+            permissionDenied = isLocationDenied,
         )
-
         Spacer(modifier = Modifier.height(12.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -197,6 +204,7 @@ fun DiscoverScreen(
             isSyncing -> {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
+
             // show network loading
             state.isRefreshing && !state.isLoading -> {
                 LinearProgressIndicator(

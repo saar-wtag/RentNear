@@ -18,6 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -104,16 +108,13 @@ fun permissionManager(localContext: Context, onPermissionDenied: () -> Unit): Bo
 
     val list_of_permissions = listOf( Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION)
-
+    val lifecycleOwner = LocalLifecycleOwner.current
     // Permission launcher
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = {
                 permissions ->
-            val permission_granted = permissions.values.reduce { acc, isPermissionGranted ->
-                acc && isPermissionGranted
-
-            }
+            val permission_granted = permissions.values.any { it }
 
             if(!permission_granted){
                 onPermissionDenied()
@@ -133,6 +134,19 @@ fun permissionManager(localContext: Context, onPermissionDenied: () -> Unit): Bo
         }
     }
 
+    // recheck the permission after return from the settings
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+
+        locationPermissionsAlreadyGranted =
+            ContextCompat.checkSelfPermission(
+                localContext,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(
+                        localContext,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+    }
     return locationPermissionsAlreadyGranted
 }
 

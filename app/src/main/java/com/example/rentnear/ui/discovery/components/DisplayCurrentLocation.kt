@@ -1,5 +1,6 @@
 package com.example.rentnear.ui.discovery.components
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +18,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun DisplayCurrentLocation(
     address: String,
     isLoading: Boolean,
-    error: String?
+    error: String?,
+    permissionDenied: Boolean,
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -62,12 +69,22 @@ fun DisplayCurrentLocation(
             )
         }
 
-        if (isLoading) {
+        if (isLoading && !permissionDenied) {
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp
             )
         }
+    }
+    if(permissionDenied){
+        LocationDeniedCard(
+            onPermissionEnable = {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(intent)
+            }
+        )
     }
 
 }
