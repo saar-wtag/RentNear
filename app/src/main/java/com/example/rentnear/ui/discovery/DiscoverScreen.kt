@@ -62,7 +62,6 @@ fun DiscoverScreen(
     val favourites by viewModel.favouriteIds.collectAsStateWithLifecycle()
     var showBottomSheet by remember { mutableStateOf(false) }
     val locationState by locationViewModel.locationState.collectAsStateWithLifecycle()
-
     // start tacking location
     LocationRequester(
         onLocationUpdate = { latitude, longitude ->
